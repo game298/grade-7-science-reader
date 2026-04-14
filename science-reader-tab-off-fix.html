@@ -1,0 +1,3460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grade 7 Science Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --desk-a: #61a4bc;
+        --desk-b: #5b9db5;
+        --paper: #fdfdfd;
+        --line: #cbd5e1;
+        --ink: #1e3a8a;
+        --text: #1f2937;
+        --muted: #64748b;
+        --yellow: #fef08a;
+        --pink: #fbcfe8;
+        --red: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        color: var(--text);
+        background-color: var(--desk-a);
+        background-image: repeating-linear-gradient(
+          to right,
+          var(--desk-a),
+          var(--desk-a) 40px,
+          var(--desk-b) 40px,
+          var(--desk-b) 80px
+        );
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        padding: 16px;
+        position: relative;
+      }
+
+      .global-draw-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 7;
+        touch-action: none;
+        pointer-events: none;
+      }
+
+      .header {
+        max-width: 1520px;
+        margin: 0 auto 32px;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 16px;
+        border-radius: 6px;
+        border-bottom: 4px solid #cbd5e1;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        transform: rotate(-1deg);
+        position: relative;
+        z-index: 10;
+      }
+
+      .title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .book-badge {
+        background: #1e293b;
+        color: white;
+        min-width: 92px;
+        height: 44px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        padding: 0 12px;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+
+      .title-wrap h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .lang-switcher {
+        display: flex;
+        gap: 6px;
+        background: linear-gradient(90deg, rgba(255, 153, 51, 0.14), rgba(255, 255, 255, 0.96), rgba(19, 136, 8, 0.14));
+        padding: 4px;
+        border-radius: 6px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .lang-switcher button,
+      .tool-btn,
+      .nav-btn,
+      .chip-btn {
+        border: 1px solid transparent;
+        border-radius: 6px;
+      }
+
+      .lang-switcher button {
+        padding: 10px 14px;
+        background: transparent;
+        color: #475569;
+        font-weight: 700;
+        min-width: 106px;
+        transition: all 0.18s ease;
+      }
+
+      #lang-en {
+        color: #b45309;
+        background: rgba(255, 153, 51, 0.12);
+      }
+
+      #lang-hi {
+        color: #1e3a8a;
+        background: rgba(255, 255, 255, 0.72);
+        border-color: rgba(30, 58, 138, 0.12);
+      }
+
+      #lang-ur {
+        color: #166534;
+        background: rgba(19, 136, 8, 0.1);
+      }
+
+      .lang-switcher button.active {
+        color: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      }
+
+      .active-en {
+        background: linear-gradient(135deg, #ff8c1a, #ff9933) !important;
+      }
+
+      .active-hi {
+        background: linear-gradient(135deg, #1a3c8f, #2563eb) !important;
+      }
+
+      .active-ur {
+        background: linear-gradient(135deg, #0f9f2b, #138808) !important;
+      }
+
+      body.drawing-active,
+      body.drawing-active * {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+
+      body.drawing-active {
+        cursor: crosshair;
+      }
+
+      .main-grid {
+        max-width: 1520px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: clamp(240px, 19vw, 310px) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .sidebar {
+        display: grid;
+        gap: 18px;
+        position: fixed;
+        top: 92px;
+        left: max(16px, calc((100vw - 1520px) / 2));
+        width: clamp(240px, 19vw, 310px);
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        align-self: start;
+        z-index: 20;
+      }
+
+      .note-card {
+        padding: 18px;
+        border-radius: 6px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .sticky-yellow {
+        background: var(--yellow);
+        border: 1px solid #fde047;
+        transform: rotate(-2deg);
+      }
+
+      .sticky-pink {
+        background: var(--pink);
+        border: 1px solid #f9a8d4;
+        transform: rotate(1deg);
+      }
+
+      .note-card h2 {
+        margin: 0 0 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(15, 23, 42, 0.12);
+        font-size: 18px;
+      }
+
+      .tool-btn {
+        width: 100%;
+        padding: 11px 12px;
+        background: rgba(255, 255, 255, 0.6);
+        color: #1f2937;
+        border-color: rgba(15, 23, 42, 0.12);
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .tool-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .tool-btn + .tool-btn,
+      .toggle-box + .toggle-box,
+      .toggle-box + .tool-btn {
+        margin-top: 10px;
+      }
+
+      .read-aloud-box {
+        margin-top: 10px;
+        border: 2px solid rgba(236, 72, 153, 0.2);
+        background: rgba(255, 255, 255, 0.55);
+        padding: 12px;
+        border-radius: 6px;
+      }
+
+      .tts-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .tts-btn {
+        width: 100%;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #1f2937;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        border-radius: 6px;
+        font-weight: 700;
+      }
+
+      .tts-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .toggle-box {
+        border: 2px solid rgba(236, 72, 153, 0.25);
+        background: rgba(255, 255, 255, 0.55);
+        padding: 12px;
+        border-radius: 6px;
+      }
+
+      .tool-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 10px 0 12px;
+      }
+
+      .tool-tab-btn {
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        background: rgba(255, 255, 255, 0.72);
+        font-weight: 800;
+        color: #334155;
+      }
+
+      .tool-tab-btn.active {
+        background: linear-gradient(135deg, #ec4899, #f472b6);
+        color: white;
+        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.22);
+      }
+
+      .tool-panel + .tool-panel {
+        margin-top: 12px;
+      }
+
+      .toggle-box.active {
+        background: white;
+        border-color: #ec4899;
+      }
+
+      .toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .toggle-copy {
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .toggle-hint {
+        margin-top: 4px;
+        color: #475569;
+        font-size: 12px;
+      }
+
+      .switch {
+        width: 40px;
+        height: 22px;
+        padding: 3px;
+        background: #cbd5e1;
+        border-radius: 999px;
+        flex: 0 0 auto;
+      }
+
+      .switch.on {
+        background: #ec4899;
+      }
+
+      .switch-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.2s ease;
+      }
+
+      .switch.on .switch-dot {
+        transform: translateX(18px);
+      }
+
+      .color-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(236, 72, 153, 0.2);
+      }
+
+      .color-swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+      }
+
+      .color-swatch.active {
+        border-color: #0f172a;
+        transform: scale(1.08);
+      }
+
+      .clear-btn {
+        margin-left: auto;
+        padding: 6px 10px;
+        background: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        font-weight: 700;
+      }
+
+      .drawing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(236, 72, 153, 0.2);
+      }
+
+      .drawing-action-btn {
+        flex: 1 1 92px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        font-weight: 800;
+        color: #1f2937;
+        background: rgba(255, 255, 255, 0.8);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .drawing-action-btn.save {
+        background: linear-gradient(135deg, #dcfce7, #ffffff);
+      }
+
+      .drawing-action-btn.rollback {
+        background: linear-gradient(135deg, #e0f2fe, #ffffff);
+      }
+
+      .drawing-action-btn.reset {
+        background: linear-gradient(135deg, #fee2e2, #ffffff);
+        color: #b91c1c;
+      }
+
+      .drawing-action-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .rollback-icon {
+        display: inline-flex;
+        width: 16px;
+        height: 16px;
+        margin-right: 6px;
+        vertical-align: -3px;
+      }
+
+      .rollback-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .rollback-icon path {
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .highlight-box {
+        border: 2px solid rgba(59, 130, 246, 0.22);
+        background: rgba(255, 255, 255, 0.55);
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 10px;
+      }
+
+      .highlight-mark {
+        border-radius: 4px;
+        padding: 0 2px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .reader-wrap {
+        grid-column: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        position: relative;
+        z-index: 6;
+        min-width: 0;
+      }
+
+      .notebook {
+        position: relative;
+        width: 100%;
+        min-height: 650px;
+        background: var(--paper);
+        border-radius: 4px 4px 18px 18px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+
+      .spirals {
+        position: absolute;
+        top: -16px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-evenly;
+        padding: 0 16px;
+        pointer-events: none;
+      }
+
+      .spiral {
+        width: 18px;
+        height: 42px;
+        border: 4px solid rgba(71, 85, 105, 0.85);
+        border-radius: 999px;
+        background: linear-gradient(to bottom, #e2e8f0, #94a3b8);
+      }
+
+      .page {
+        position: relative;
+        min-height: 650px;
+        padding: 68px clamp(30px, 3.4vw, 60px) 34px;
+        background-image: repeating-linear-gradient(transparent, transparent 39px, var(--line) 39px, var(--line) 40px);
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 16px;
+        padding-bottom: 10px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #f87171;
+        position: relative;
+        z-index: 2;
+      }
+
+      .notes-font {
+        font-family: Kalam, cursive;
+      }
+
+      .chapter-title {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.1;
+      }
+
+      .date-note {
+        white-space: nowrap;
+        color: #64748b;
+        font-size: 22px;
+      }
+
+      .paragraph-list {
+        position: relative;
+        z-index: 2;
+      }
+
+      .chapter-preface {
+        margin: 0 0 24px;
+        padding: 16px 18px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-left: 6px solid rgba(30, 64, 175, 0.38);
+        border-radius: 8px;
+        color: #1f2937;
+        font-size: 20px;
+        line-height: 1.65;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        white-space: pre-wrap;
+      }
+
+      .chapter-preface.standalone {
+        margin-top: 20px;
+        padding: 22px 24px;
+      }
+
+      .dashboard-message {
+        margin-top: 10px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .dashboard-message-card {
+        padding: 18px 20px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 8px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      }
+
+      .dashboard-message-card h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        color: #1e3a8a;
+      }
+
+      .dashboard-message-card p {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.75;
+        color: #1f2937;
+        white-space: pre-wrap;
+        text-align: justify;
+      }
+
+      .dashboard-message-card.ur h3,
+      .dashboard-message-card.ur p {
+        font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+      }
+
+      .dashboard-message-card.ur {
+        direction: rtl;
+        text-align: right;
+        unicode-bidi: plaintext;
+      }
+
+      .dashboard-message-card.ur p {
+        line-height: 2.15;
+        text-align-last: right;
+      }
+
+      .page[dir="rtl"] .chapter-preface {
+        border-left-width: 1px;
+        border-right: 6px solid rgba(30, 64, 175, 0.38);
+        text-align: justify;
+        text-align-last: right;
+      }
+
+      .paragraph-block {
+        position: relative;
+        margin-bottom: 30px;
+        padding-left: clamp(28px, 3.4vw, 54px);
+        padding-right: clamp(28px, 3.4vw, 54px);
+      }
+
+      .paragraph-text {
+        margin: 0;
+        padding: 0;
+        color: var(--ink);
+        font-size: clamp(20px, 1.85vw, 29px);
+        line-height: 40px;
+        white-space: pre-wrap;
+        text-align: justify;
+        text-justify: inter-word;
+      }
+
+      .page[dir="rtl"] {
+        background-image: repeating-linear-gradient(transparent, transparent 61px, var(--line) 61px, var(--line) 62px);
+      }
+
+      .page[dir="rtl"] .chapter-title,
+      .page[dir="rtl"] .date-note,
+      .page[dir="rtl"] .paragraph-text {
+        font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+      }
+
+      .page[dir="rtl"] .chapter-title {
+        font-size: clamp(24px, 3vw, 34px);
+        line-height: 1.65;
+      }
+
+      .page[dir="rtl"] .date-note {
+        font-size: 20px;
+        line-height: 1.8;
+      }
+
+      .page[dir="rtl"] .paragraph-text {
+        font-size: clamp(22px, 1.75vw, 28px);
+        line-height: 2.15;
+        text-align: justify;
+        text-align-last: right;
+        text-justify: inter-word;
+      }
+
+      .page[dir="rtl"] .chapter-preface {
+        font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+        font-size: 21px;
+        line-height: 2.2;
+      }
+
+      .paragraph-text.explainable:hover {
+        background: rgba(254, 240, 138, 0.35);
+        border-radius: 4px;
+      }
+
+      .paragraph-text.active {
+        background: rgba(254, 240, 138, 0.72);
+        border-radius: 4px;
+        font-weight: 700;
+      }
+
+      .auto-doodle {
+        position: absolute;
+        top: 0;
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        transform: rotate(-2deg);
+        pointer-events: none;
+        animation: wobble 4s ease-in-out infinite;
+        opacity: 0.96;
+        filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.08));
+      }
+
+      .auto-doodle.right {
+        right: -2px;
+      }
+
+      .auto-doodle.left {
+        left: -2px;
+      }
+
+      .auto-doodle svg {
+        width: 60px;
+        height: 60px;
+        overflow: visible;
+      }
+
+      .auto-doodle path,
+      .auto-doodle circle,
+      .auto-doodle ellipse,
+      .auto-doodle line,
+      .auto-doodle polyline {
+        stroke: rgba(15, 15, 15, 0.9);
+        stroke-width: 2.15;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      @keyframes wobble {
+        0% { transform: rotate(-2deg); }
+        50% { transform: rotate(2deg); }
+        100% { transform: rotate(-2deg); }
+      }
+
+      .page-nav {
+        width: min(100%, 860px);
+        align-self: center;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 12px 26px;
+        background: #fde68a;
+        border-bottom: 4px solid #eab308;
+        border-radius: 6px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      }
+
+      .page-count-wrap {
+        position: relative;
+        width: 440px;
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 auto;
+        min-width: 320px;
+      }
+
+      .nav-btn {
+        position: relative;
+        z-index: 3;
+        min-width: 118px;
+        padding: 10px 14px;
+        background: #fef9c3;
+        border: 1px solid #facc15;
+        color: #92400e;
+        font-weight: 800;
+      }
+
+      .nav-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .page-count {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 700;
+        position: relative;
+        z-index: 2;
+        min-width: 92px;
+        text-align: center;
+        margin-top: 4px;
+      }
+
+      .page-character {
+        position: absolute;
+        top: 50%;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        z-index: 1;
+        filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.16));
+      }
+
+      .page-character img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 18px;
+        -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0.92) 82%, rgba(0, 0, 0, 0) 100%);
+        mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0.92) 82%, rgba(0, 0, 0, 0) 100%);
+      }
+
+      .page-character.boy {
+        left: 2px;
+        width: 116px;
+        transform: translateY(-42%);
+        animation: page-boy-sway 4.4s ease-in-out infinite;
+      }
+
+      .page-character.girl {
+        right: 2px;
+        width: 104px;
+        transform: translateY(-40%);
+        animation: page-girl-sway 4s ease-in-out infinite;
+      }
+
+      @keyframes page-boy-sway {
+        0%, 100% { transform: translateY(-42%) translateX(0) rotate(0deg); }
+        25% { transform: translateY(-44%) translateX(2px) rotate(1.5deg); }
+        50% { transform: translateY(-41%) translateX(4px) rotate(0.5deg); }
+        75% { transform: translateY(-43%) translateX(1px) rotate(-1deg); }
+      }
+
+      @keyframes page-girl-sway {
+        0%, 100% { transform: translateY(-40%) translateX(0) rotate(0deg); }
+        25% { transform: translateY(-43%) translateX(-1px) rotate(-1.5deg); }
+        50% { transform: translateY(-39%) translateX(1px) rotate(0.8deg); }
+        75% { transform: translateY(-42%) translateX(-2px) rotate(1.5deg); }
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 30;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(100%, 760px);
+        background: white;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      }
+
+      .modal-head {
+        background: linear-gradient(135deg, #1e3a8a, #1e40af 58%, #1d4ed8);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 16px;
+      }
+
+      .modal-head h3 {
+        margin: 0;
+      }
+
+      .close-btn {
+        background: #334155;
+        color: white;
+        border: 1px solid #475569;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-weight: 700;
+      }
+
+      .modal-body {
+        min-height: 360px;
+        padding: 40px 24px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: #475569;
+        background:
+          radial-gradient(circle at top left, rgba(255, 153, 51, 0.22), transparent 24%),
+          radial-gradient(circle at bottom right, rgba(19, 136, 8, 0.18), transparent 26%),
+          linear-gradient(180deg, #fff4e8 0%, #ffffff 36%, #f3fff1 100%);
+      }
+
+      .voice-overview-shell {
+        width: min(100%, 760px);
+        display: grid;
+        gap: 20px;
+      }
+
+      .voice-hero {
+        position: relative;
+        padding: 8px 90px 2px;
+      }
+
+      .voice-hero-title {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1;
+        color: #1e293b;
+        font-weight: 800;
+      }
+
+      .voice-hero-subtitle {
+        margin: 12px auto 0;
+        max-width: 560px;
+        font-size: 22px;
+        line-height: 1.25;
+        color: #475569;
+      }
+
+      .flag-ribbon {
+        height: 10px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #ff9933 0 33.33%, #ffffff 33.33% 66.66%, #138808 66.66% 100%);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      }
+
+      .chakra-badge {
+        display: grid;
+        place-items: center;
+        margin: 14px auto 4px;
+      }
+
+      .chakra-wheel {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 3px solid #1a3c8f;
+        box-shadow: 0 6px 16px rgba(26, 60, 143, 0.14);
+        background:
+          radial-gradient(circle at center, transparent 0 6px, #1a3c8f 6px 7px, transparent 7px 100%);
+      }
+
+      .chakra-wheel::before,
+      .chakra-wheel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background:
+          repeating-conic-gradient(
+            from 0deg,
+            #1a3c8f 0deg 2deg,
+            transparent 2deg 15deg
+          );
+        -webkit-mask: radial-gradient(circle, transparent 0 8px, #000 8px 100%);
+        mask: radial-gradient(circle, transparent 0 8px, #000 8px 100%);
+      }
+
+      .chakra-wheel::after {
+        transform: rotate(7.5deg);
+        opacity: 0.95;
+      }
+
+      .mascot {
+        position: absolute;
+        top: -6px;
+        width: 76px;
+        height: 110px;
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        pointer-events: none;
+        animation: mascot-bob 3.2s ease-in-out infinite;
+      }
+
+      .mascot.left {
+        left: 0;
+      }
+
+      .mascot.right {
+        right: 0;
+        animation-delay: 0.35s;
+      }
+
+      .mascot-bubble {
+        width: 68px;
+        height: 68px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 14px 24px rgba(15, 23, 42, 0.12);
+        font-size: 38px;
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .mascot.left .mascot-bubble {
+        background: linear-gradient(135deg, #ffedd5, #ffffff);
+      }
+
+      .mascot.right .mascot-bubble {
+        background: linear-gradient(135deg, #dcfce7, #ffffff);
+      }
+
+      .mascot-hand {
+        margin-top: 4px;
+        font-size: 24px;
+        transform-origin: 70% 80%;
+        animation: wave-hand 1.4s ease-in-out infinite;
+      }
+
+      .mascot.right .mascot-hand {
+        animation-delay: 0.25s;
+      }
+
+      @keyframes wave-hand {
+        0%, 100% { transform: rotate(0deg); }
+        20% { transform: rotate(16deg); }
+        40% { transform: rotate(-10deg); }
+        60% { transform: rotate(12deg); }
+        80% { transform: rotate(-6deg); }
+      }
+
+      @keyframes mascot-bob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+
+      .voice-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .voice-card {
+        position: relative;
+        overflow: hidden;
+        padding: 18px 18px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+        text-align: left;
+      }
+
+      .voice-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 8px;
+        border-radius: 8px 0 0 8px;
+      }
+
+      .voice-card.en {
+        background: linear-gradient(135deg, rgba(255, 153, 51, 0.18), #fffaf5 40%, rgba(255, 236, 214, 0.92));
+      }
+
+      .voice-card.en::before {
+        background: linear-gradient(180deg, #ff9933, #ffb35c);
+      }
+
+      .voice-card.hi {
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 255, 0.96)),
+          radial-gradient(circle at center, rgba(26, 60, 143, 0.06), transparent 45%);
+      }
+
+      .voice-card.hi::before {
+        background: linear-gradient(180deg, #1a3c8f, #2563eb);
+      }
+
+      .voice-card.ur {
+        background: linear-gradient(135deg, rgba(19, 136, 8, 0.14), #f8fff6 42%, rgba(221, 255, 218, 0.95));
+      }
+
+      .voice-card.ur::before {
+        background: linear-gradient(180deg, #138808, #22c55e);
+      }
+
+      .voice-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+
+      .voice-language {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e293b;
+      }
+
+      .voice-note {
+        margin: 4px 0 0;
+        font-size: 14px;
+        color: #64748b;
+      }
+
+      .voice-pill {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: white;
+      }
+
+      .voice-pill.en {
+        background: linear-gradient(135deg, #ff8c1a, #ff9933);
+      }
+
+      .voice-pill.hi {
+        background: linear-gradient(135deg, #1a3c8f, #2563eb);
+      }
+
+      .voice-pill.ur {
+        background: linear-gradient(135deg, #0f9f2b, #138808);
+      }
+
+      .voice-audio-wrap {
+        padding: 14px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .voice-audio-wrap audio {
+        width: 100%;
+      }
+
+      .download-shell {
+        margin: 0 0 22px;
+        padding: 18px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(255, 153, 51, 0.14), rgba(255, 255, 255, 0.96), rgba(19, 136, 8, 0.14));
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      }
+
+      .download-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e293b;
+      }
+
+      .download-note {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: #475569;
+      }
+
+      .download-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 14px;
+      }
+
+      .download-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 800;
+        color: white;
+        background: linear-gradient(135deg, #0f9f2b, #138808);
+        box-shadow: 0 10px 18px rgba(19, 136, 8, 0.22);
+      }
+
+      .voice-stars {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        color: #ff9933;
+        font-size: 20px;
+        letter-spacing: 0;
+      }
+
+      .explain-note {
+        position: fixed;
+        right: 16px;
+        bottom: 24px;
+        width: min(92vw, 380px);
+        background: var(--yellow);
+        border: 2px solid #facc15;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.28);
+        padding: 18px;
+        transform: rotate(-2deg);
+        display: none;
+        z-index: 35;
+      }
+
+      .explain-note.open {
+        display: block;
+      }
+
+      .tape {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%) rotate(4deg);
+        width: 68px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .tape-note {
+        margin: 0 0 10px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(202, 138, 4, 0.5);
+        font-weight: 800;
+      }
+
+      .explain-text {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 960px) {
+        .header,
+        .page-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .reader-wrap {
+          grid-column: auto;
+        }
+
+        .sidebar {
+          position: relative;
+          top: auto;
+          left: auto;
+          width: auto;
+          max-height: none;
+          overflow: visible;
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .sidebar {
+          grid-template-columns: 1fr;
+        }
+
+        .header {
+          transform: none;
+        }
+
+        .lang-switcher {
+          flex-wrap: wrap;
+        }
+
+        .page {
+          padding: 62px 18px 24px;
+        }
+
+        .page-count-wrap {
+          width: 250px;
+          height: 72px;
+          min-width: 180px;
+        }
+
+        .page-character.boy {
+          left: 2px;
+          width: 88px;
+        }
+
+        .page-character.girl {
+          right: 2px;
+          width: 78px;
+        }
+
+        .paragraph-block {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .date-note {
+          font-size: 18px;
+        }
+
+        .auto-doodle {
+          display: none;
+        }
+
+        .voice-hero {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+
+        .mascot {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="header">
+        <div class="title-wrap">
+          <div class="book-badge">NCERT Edn</div>
+          <h1>Grade 7 Science</h1>
+        </div>
+        <div class="lang-switcher">
+          <button id="lang-en">English</button>
+          <button id="lang-hi">हिंदी</button>
+          <button id="lang-ur">اردو</button>
+        </div>
+      </header>
+
+      <canvas class="global-draw-layer" id="draw-layer"></canvas>
+
+      <main class="main-grid">
+        <aside class="sidebar">
+          <section class="note-card sticky-yellow">
+            <h2>Chapter Media</h2>
+            <button class="tool-btn" id="open-video">Open Chapter PDF</button>
+            <button class="tool-btn" id="download-textbook-audio">Download Textbook Audio</button>
+            <button class="tool-btn" id="open-audio">Voice Overview</button>
+          </section>
+
+          <section class="note-card sticky-pink">
+            <h2>Learning Tools</h2>
+            <div class="toggle-box" id="explain-box">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-copy">Magic Explainer</div>
+                  <div class="toggle-hint">Click text to explain</div>
+                </div>
+                <div class="switch" id="explain-switch"><div class="switch-dot"></div></div>
+              </div>
+            </div>
+
+            <div class="tool-tabs">
+              <button class="tool-tab-btn active" id="doodle-tab">Doodle Mode</button>
+              <button class="tool-tab-btn" id="highlight-tab">Highlight Mode</button>
+            </div>
+
+            <div class="toggle-box tool-panel" id="doodle-panel">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-copy">Draw on the page</div>
+                </div>
+                <div class="switch" id="draw-switch"><div class="switch-dot"></div></div>
+              </div>
+              <div class="color-row" id="color-row" hidden>
+                <button class="color-swatch active" data-color="#1e40af" style="background:#1e40af"></button>
+                <button class="color-swatch" data-color="#ef4444" style="background:#ef4444"></button>
+                <button class="color-swatch" data-color="#22c55e" style="background:#22c55e"></button>
+                <button class="color-swatch" data-color="#a855f7" style="background:#a855f7"></button>
+                <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+              </div>
+              <div class="drawing-actions" id="drawing-actions" hidden>
+                <button class="drawing-action-btn save" id="save-drawing">Save</button>
+                <button class="drawing-action-btn rollback" id="rollback-drawing">
+                  <span class="rollback-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                      <path d="M8.5 7.5H4.75V3.75"></path>
+                      <path d="M4.75 7.5a8.75 8.75 0 1 1 0 8.99"></path>
+                    </svg>
+                  </span>
+                  <span>Rollback</span>
+                </button>
+                <button class="drawing-action-btn reset" id="reset-drawing">Reset</button>
+              </div>
+            </div>
+
+            <div class="toggle-box tool-panel" id="highlight-panel">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-copy">Tap a paragraph to mark it</div>
+                </div>
+                <div class="switch" id="highlight-switch"><div class="switch-dot"></div></div>
+              </div>
+              <div class="color-row" id="highlight-color-row" hidden>
+                <button class="color-swatch active" data-highlight-color="#1e40af" style="background:#1e40af"></button>
+                <button class="color-swatch" data-highlight-color="#ef4444" style="background:#ef4444"></button>
+                <button class="color-swatch" data-highlight-color="#22c55e" style="background:#22c55e"></button>
+                <button class="color-swatch" data-highlight-color="#a855f7" style="background:#a855f7"></button>
+                <button class="color-swatch" data-highlight-color="#f59e0b" style="background:#f59e0b"></button>
+              </div>
+              <div class="drawing-actions" id="highlight-actions" hidden style="margin-top:12px;">
+                <button class="drawing-action-btn save" id="save-highlight">Save</button>
+                <button class="drawing-action-btn rollback" id="rollback-highlight">
+                  <span class="rollback-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                      <path d="M8.5 7.5H4.75V3.75"></path>
+                      <path d="M4.75 7.5a8.75 8.75 0 1 1 0 8.99"></path>
+                    </svg>
+                  </span>
+                  <span>Rollback</span>
+                </button>
+                <button class="drawing-action-btn reset" id="reset-highlight">Reset</button>
+              </div>
+            </div>
+
+            <div class="read-aloud-box">
+              <div class="toggle-copy">Read Aloud</div>
+              <div class="toggle-hint">Reads only the current page text</div>
+              <div class="tts-controls">
+                <button class="tts-btn" id="read-aloud-play">Play</button>
+                <button class="tts-btn" id="read-aloud-pause">Pause</button>
+                <button class="tts-btn" id="read-aloud-resume">Resume</button>
+                <button class="tts-btn" id="read-aloud-stop">Stop</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="reader-wrap">
+          <div class="notebook">
+            <div class="spirals" aria-hidden="true"></div>
+            <div class="page" id="page" dir="ltr">
+              <div class="page-header">
+                <div>
+                  <h2 class="chapter-title notes-font" id="chapter-title"></h2>
+                </div>
+                <div class="date-note notes-font">Date: __ / __ / 2026</div>
+              </div>
+              <div class="paragraph-list" id="paragraph-list">
+                <div class="dashboard-message">
+                  <section class="dashboard-message-card hi">
+                    <h3>हिंदी</h3>
+                    <p>जब NCERT की पुस्तकें ऑनलाइन उपलब्ध हैं, तो बच्चों से किताबों का बोझ उठवाना और अभिभावकों पर किताबों को खरीदने का बोझ उठवाना कहाँ तक जायज़ है? अक्सर एक बच्चे की पढ़ी हुई पुस्तकें दूसरे बच्चों के लिए नेमत होती हैं। यदि हमें विद्यार्थियों को वास्तव में शीर्ष स्तर का बनाना है, तो उन्हें सुविधाएँ देना प्राथमिकता होनी चाहिए, न कि अपना फ़ायदा देखना। जब हम वर्तमान बदलेंगे, तभी भविष्य बदलेगा। ये बच्चे हमारा वर्तमान हैं, हमारा भविष्य हैं।</p>
+                  </section>
+                  <section class="dashboard-message-card ur" dir="rtl">
+                    <h3>اردو</h3>
+                    <p>جب NCERT کی کتابیں آن لائن دستیاب ہیں، تو بچوں سے کتابوں کا بوجھ اٹھانا اور والدین پر کتابیں خریدنے کا بوجھ ڈالنا کہاں تک جائز ہے؟ اکثر ایک بچے کی پڑھی ہوئی کتابیں دوسرے بچوں کے لیے نعمت ہوتی ہیں۔ اگر ہمیں طلبہ کو واقعی اعلیٰ سطح کا بنانا ہے، تو انہیں سہولیات فراہم کرنا اولین ترجیح ہونی چاہیے، نہ کہ اپنا فائدہ دیکھنا۔ جب ہم وقت بدلیں گے، تبھی مستقبل بدلے گا۔ یہ بچے ہمارا حال ہیں، ہمارا مستقبل ہیں۔</p>
+                  </section>
+                  <section class="dashboard-message-card en">
+                    <h3>English</h3>
+                    <p>When NCERT books are available online, how justified is it to make children carry the burden of books or parents bear the burden of buying them? Often, books read by one child become a blessing for another. If we truly want to help students become their best, giving them support should come first, not protecting our own profit. When we change the present, the future changes too. These children are our present, our future.</p>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-nav" id="page-nav" hidden>
+            <button class="nav-btn" id="prev-btn">Prev</button>
+            <div class="page-count-wrap">
+              <span class="page-character boy" aria-hidden="true">
+                <img src="./assets/page-boy-yellow.png" alt="" />
+              </span>
+              <span class="page-character girl" aria-hidden="true">
+                <img src="./assets/page-girl-yellow.png" alt="" />
+              </span>
+              <div class="page-count" id="page-count"></div>
+            </div>
+            <button class="nav-btn" id="next-btn">Next</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="explain-note" id="explain-note">
+      <div class="tape" aria-hidden="true"></div>
+      <button class="close-btn" id="close-explain" style="position:absolute;top:8px;right:8px">Close</button>
+      <p class="tape-note">Teacher's Note</p>
+      <p class="explain-text notes-font" id="explain-text"></p>
+    </div>
+
+    <div class="modal-backdrop" id="media-modal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="media-title"></h3>
+          <button class="close-btn" id="close-media">Close</button>
+        </div>
+        <div class="modal-body" id="media-body">
+          <div>
+            <h2 style="margin-top:0;color:#1f2937">Content Placeholder</h2>
+            <p id="media-text" style="max-width:430px;margin:0 auto"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const chapterData = {
+        en: {
+          title: "The Ever-Evolving World of Science",
+          direction: "ltr",
+          preface:
+            "When NCERT books are available online, how justified is it to make children carry the burden of books or parents bear the burden of buying them? Often, books read by one child become a blessing for another. If we truly want to help students become their best, giving them support should come first, not protecting our own profit. When we change the present, the future changes too. These children are our present, our future.",
+          content: [
+            {
+              id: "p1",
+              text: "We hope you enjoyed your adventures with Curiosity in Grade 6, and are now ready to continue our journey into the wonderful world of science. This again, is not just a textbook with facts - it is an invitation to question, to perform experiments, and to explore, as we try to understand the beautiful world we live in. The world of science covers everything - small and large, near and far. We may be looking at tiny cells inside a leaf, or the movement of the sun and the stars. We may be testing out the materials around us at home, or discussing how water flows underground. As you go through the chapters in this book, you will start new adventures that challenge your thinking, expand your knowledge, and help you become an explorer, making small discoveries for yourself.",
+              explanation: "Welcome back! This book isn't just about memorizing facts. It's like a toolkit for exploring everything around you, from tiny things you need a microscope to see, to the giant stars in the sky."
+            },
+            {
+              id: "p2",
+              text: "Before we dive into our exciting journey, take a moment to observe something special about this book. Look at the page numbers - they follow the playful flight of a butterfly and the soaring of a paper plane! Just as a butterfly flutters freely and a paper plane flies into the sky, learning takes flight when curiosity leads the way. Did you know that something as simple as a paper plane inspired real scientific explorations of flight? From early inventors studying bird wings to modern engineers designing aircraft, the dream of flying started with simple observations and experiments. So, as you turn each page, let your imagination take flight - exploring new ideas, discovering wonders, and reaching for the skies!",
+              explanation: "Notice the fun page numbers! Just like a paper plane flies freely, your mind can fly to new ideas when you stay curious and ask questions."
+            },
+            {
+              id: "p3",
+              text: "Exploration, of course, isn't just about discovering new facts or learning about different things in nature. Science, as we said in Grade 6, is a process, so it is about a way of thinking that welcomes curiosity, asks questions, and is open to the unknown. In Grade 7, we will try to ask deeper questions: How do things work? Why do events happen the way they do? And what can we learn from the patterns that we see in nature?",
+              explanation: "Science is a way of thinking. This year, we are going to act like detectives and ask big questions like 'Why does this happen?' and 'How does this work?'"
+            },
+            {
+              id: "p4",
+              text: "To do this, we have to step out of this book, step out of the classroom perhaps, and experience the world through activities and experiments. These are experiences that we hope will not just be interesting or exciting but also serve as stepping stones to a deeper understanding of the environment we live in and of our place on this planet. We believe that this will also help you to see science as an ongoing process of discovery. And not just about discovery alone, but also about responsibility. As young science explorers, you will soon see how human activities are linked to what happens in the natural world and are connected to the society we live in. You will, we hope, also see the role that science can play in addressing environmental challenges and help in creating a more sustainable world.",
+              explanation: "We are going to learn by doing experiments outside the book! This will help us understand how to take care of our planet."
+            },
+            {
+              id: "p5",
+              text: "But let's get back into this book for now. You will read about topics in different fields of science, from physics and chemistry to biology and earth sciences. While they might appear as different chapters, just as we had said in Grade 6, they are all interconnected. Scientific ideas in one area often inspire discoveries in another, or at least allow us to ask questions in another area. So, let's take a quick journey through our book for this year. We will start by looking at the properties of materials around us, mostly the things we experience but perhaps never ask questions about - why are some fruits sour? What happens when we wash a haldi stain on our school uniform?",
+              explanation: "We'll study physics, chemistry, biology, and earth science. Even though they seem different, they are all connected like pieces of a puzzle."
+            },
+            {
+              id: "p6",
+              text: "We then move on and play with some electric batteries, lamps and wires to try to find other kinds of properties of materials. What kind of materials do we need to make a lamp glow? This will lead us to classifying materials based on their properties - and we will enter the world of metals and non-metals.",
+              explanation: "We will test materials to see what makes a bulb light up, and learn the difference between metals and non-metals."
+            },
+            {
+              id: "p7",
+              text: "We know from our experience that a torch battery runs out eventually, and can't be used again. We'll explore what kind of changes happen around us. Some changes can be reversed and others cannot be reversed.",
+              explanation: "We will explore changes around us. Some things can be changed back to how they were, and some things change forever."
+            },
+            {
+              id: "p8",
+              text: "Batteries run out, ice melts into water, fruits ripen, rocks break into pebbles... what kind of changes are these? Some of these happen, or happen faster, when things are heated. We will look at how heat flows - whether it is the melting of an ice cube in a glass, or the melting of a glacier. Water is, of course, everywhere, and with the heat from the Sun, it evaporates from the seas and falls as rain, perhaps trickling down into the ground, somewhere far away.",
+              explanation: "We'll study how heat changes things, like turning ice into water, and how the water cycle works."
+            },
+            {
+              id: "p9",
+              text: "However, it isn't just changes in materials around us that we see, or the hidden changes in water that we do not see. As we are growing, our bodies are changing as well. Especially around the middle-school years, our bodies are changing rapidly! Why? Not just us humans, there are life processes that are essential to all animals for their survival. To grow, we have to eat and breathe, blood has to circulate the nutrients from the food all over the body and so on. But why animals alone? Don't plants also need food to grow? How do they get their food? Do they also breathe? How? Over the time that life has evolved on our planet Earth, it has figured out how to do this in a beautiful and carefully balanced way. Ah, but what is time? The clock on the wall or a wrist watch tells us the time and how it passes. We get prepared to go to school in the morning and are ready to sleep at night but have you thought about how we measure time? And how fast does something happen?",
+              explanation: "We will also learn how our bodies and plants grow and change to stay alive, and even explore what 'time' really means."
+            },
+            {
+              id: "p10",
+              text: "Long before the age of electric clocks and digital watches, early humans observed the shadows of objects in the Sun and used the position of the shadows to tell the time. Light and shadows are not just useful for shadow puppets or to tell the time. Naturally, light helps us see and today, we've developed a lot of ways to generate light so we can read a book at night, even when the Sun doesn't shine. But, more importantly, asking questions about the nature of light has given us a very deep understanding of the universe we live in.",
+              explanation: "Before smartwatches, people used shadows from the sun to tell time! Light is super important for understanding the universe."
+            },
+            {
+              id: "p11",
+              text: "Even the Earth and the Moon can cast shadows, leading to the fascinating phenomena of eclipses. And of course, we have day and night that depend on receiving light from the Sun. To understand all of this, we need to know how the Earth rotates around its axis, how the Moon goes around the Earth, and the Earth around the Sun. And the consequences of these movements on life on our beautiful planet.",
+              explanation: "Shadows in space cause eclipses. The Earth spinning and moving around the sun gives us day, night, and our seasons."
+            },
+            {
+              id: "p12",
+              text: "In the chapters that follow, you'll also make simple observations and do fun experiments, and dive into topics that need careful thinking. Each chapter builds on what you already know and encourages you to ask questions, explore, do hands-on experiments, and think like a scientist! As you will find out, even those experiments that seem to confirm what we think will happen, might lead to some additional questions that might need more experiments and more questions.",
+              explanation: "Get ready to experiment, ask lots of questions, and think like a real scientist!"
+            },
+            {
+              id: "p13",
+              text: "1.1 Happy Exploring!\nActivity 1.1: Question the Answer\nIn school or during tests, you're usually given questions and expected to find the answers. But let's turn that around! To think like a scientist, it is equally important to ask interesting questions! Great scientists don't just answer questions - they ask amazing ones!",
+              explanation: "Usually you answer questions, but scientists love to ASK them. Being wise means asking 'Why?'"
+            },
+            {
+              id: "p14",
+              text: "Look at the answers below. Your task is to come up with a curious, creative, and fun question or situations that could lead to these answers. There are never any wrong questions, so let your imagination run wild!",
+              explanation: "Be creative! I'll give you the answer, and your job is to invent a funny or interesting question that matches it."
+            },
+            {
+              id: "p15",
+              text: "Answer: Because the cat's teeth were crooked.\nQuestion: ________________________________________________?\n\nAnswer: Just add some milk.\nQuestion: ________________________________________________?\n\nAnswer: Don't panic, I have my towel.\nQuestion: ________________________________________________?\n\nAnswer: 42\nQuestion: ________________________________________________?",
+              explanation: "Try filling in these blanks with the most creative, silly, or scientific questions you can imagine!"
+            }
+          ]
+        },
+        hi: {
+          title: "विज्ञान का निरंतर बढ़ता संसार",
+          direction: "ltr",
+          preface:
+            "जब NCERT की पुस्तकें ऑनलाइन उपलब्ध हैं, तो बच्चों से किताबों का बोझ उठवाना और अभिभावकों पर किताबों को खरीदने का बोझ उठवाना कहाँ तक जायज़ है? अक्सर एक बच्चे की पढ़ी हुई पुस्तकें दूसरे बच्चों के लिए नेमत होती हैं। यदि हमें विद्यार्थियों को वास्तव में शीर्ष स्तर का बनाना है, तो उन्हें सुविधाएँ देना प्राथमिकता होनी चाहिए, न कि अपना फ़ायदा देखना। जब हम वर्तमान बदलेंगे, तभी भविष्य बदलेगा। ये बच्चे हमारा वर्तमान हैं, हमारा भविष्य हैं।",
+          content: [
+            {
+              id: "p1",
+              text: "हम आशा करते हैं कि आपने कक्षा 6 की पाठ्यपुस्तक जिज्ञासा के साथ अपने रोमांचक अनुभवों का बहुत आनंद लिया होगा और अब आप विज्ञान के इस अनूठे संसार की अपनी यात्रा को आगे बढ़ाने के लिए तैयार होंगे। यह केवल तथ्यों से भरी एक पाठ्यपुस्तक नहीं है। यह पुस्तक हमारे सुंदर संसार को समझने, उससे जुड़े प्रश्न पूछने, प्रयोग करने और खोज करने के लिए प्रेरित करती है। विज्ञान के संसार में सब कुछ समाहित है—चाहे वह छोटा हो या बड़ा, पास हो या दूर। या फिर हम किसी पत्ती के अंदर सूक्ष्म कोशिकाओं को देख रहे हों या सूर्य और तारों की गति को समझ रहे हों। अपने घर के आस-पास के पदार्थों का परीक्षण कर रहे हों या चर्चा कर रहे हों कि भूमि के नीचे जल किस प्रकार बहता है। आप जैसे-जैसे इस पाठ्यपुस्तक के अध्यायों को पढ़ेंगे वैसे-वैसे आपको नये रोमांचक अनुभव मिलेंगे जो आपकी सोच को चुनौती देंगे, आपका ज्ञान बढ़ाएँगे और आपको एक अन्वेषक बनने की दिशा में सहायता करेंगे जिससे आप छोटी-छोटी नई खोजें अपने आप कर सकेंगे।",
+              explanation: "वापसी पर स्वागत है! यह किताब सिर्फ रटने के लिए नहीं है। यह आपको अपने आस-पास की दुनिया को समझने, सवाल पूछने और नए प्रयोग करने का एक मजेदार तरीका है।"
+            },
+            {
+              id: "p2",
+              text: "इससे पहले कि हम अपनी यह रोमांचकारी यात्रा आरंभ करें, आइए हम इस पुस्तक की एक विशेषता पर ध्यान देते हैं। पुस्तक के पृष्ठों के अंकों को देखिए—वे एक तितली की चंचल उड़ान और कागज के हवाई जहाज के उड़ने को दर्शाते हैं! जिस प्रकार एक तितली खुलकर उड़ती है और एक कागज का हवाई जहाज आकाश की ओर उड़ता है, उसी प्रकार जब जिज्ञासा बढ़ती है तब सीखने की यात्रा को भी उड़ान मिलती है। क्या आप जानते हैं कि वैज्ञानिकों को वास्तविक वायुयान बनाने की प्रेरणा कागज के एक हवाई जहाज जैसी साधारण वस्तु से मिली? सोचिए कि हमारा उड़ान भरने का सपना कैसे साकार हुआ? इस कार्य हेतु आरंभिक शोधकर्ताओं द्वारा पक्षियों के पंखों के अध्ययन से लेकर आधुनिक अभियंताओं द्वारा सरल प्रेक्षणों एवं प्रयोगों से विमान की अभिकल्पना हुई। अतः आप जैसे ही प्रत्येक पृष्ठ को पलटें, अपनी कल्पनाओं को उड़ान भरने दें—जिससे आपको नए विचार मिलें, आप नई खोज करें और आकाश को छू लें!",
+              explanation: "पन्नों के नंबर देखें! जैसे कागज़ का जहाज़ आज़ादी से उड़ता है, वैसे ही जब आप सवाल पूछते हैं, तो आपका दिमाग नई-नई चीज़ें सीखता है और ऊँची उड़ान भरता है।"
+            },
+            {
+              id: "p3",
+              text: "जैसा कि हमने कक्षा 6 में पढ़ा था कि विज्ञान एक प्रक्रिया है। खोज करना केवल नए तथ्यों को ढूँढ़ना अथवा प्रकृति की विभिन्न वस्तुओं को जानना मात्र नहीं होता है। अतः यह एक प्रकार की सोचने की विधि है जिसमें जिज्ञासा और प्रश्न पूछने को प्रोत्साहित किया जाता है और अज्ञात को जानने का प्रयास किया जाता है। अब कक्षा 7 में हम और गूढ़ प्रश्न पूछने का प्रयास करेंगे जैसे कि यह संसार कैसे चलता है? हमारे आस-पास जो घटनाएँ होती हैं, वे ऐसे ही क्यों होती हैं? और प्रकृति में हम जो प्रतिरूप देखते हैं, उनसे हम क्या सीख सकते हैं?",
+              explanation: "विज्ञान सोचने का एक तरीका है। इस साल हम जासूसों की तरह सोचेंगे और बड़े सवाल पूछेंगे जैसे 'यह कैसे काम करता है?'"
+            },
+            {
+              id: "p4",
+              text: "यह सब करने के लिए हमें इस पुस्तक से बाहर निकलना होगा, संभवतः कक्षा से भी बाहर निकलना होगा और विभिन्न क्रियाकलापों एवं प्रयोगों के माध्यम से संसार का अनुभव करना होगा। हम आशा करते हैं कि आपके ये अनुभव न केवल रोचक और रोमांचक होंगे अपितु इस ग्रह पर हमारे स्थान को और जिस वातावरण में हम रह रहे हैं उसे गहराई से समझने में सहायक सिद्ध होंगे। हमें विश्वास है कि इससे आपको विज्ञान को एक निरंतर खोज की प्रक्रिया के रूप में देखने में सहायता मिलेगी और उत्तरदायित्वों को समझने में भी सहायता प्राप्त होगी। एक युवा जिज्ञासु वैज्ञानिक के रूप में आप शीघ्र ही देख पाएँगे कि मानवीय गतिविधियाँ प्रकृति में होने वाली प्रक्रियाओं से किस प्रकार संबंधित हैं और जिस समाज में हम रहते हैं उससे ये किस प्रकार जुड़े हुए हैं। हमें आशा है कि आप यह भी सीख पाएँगे कि विज्ञान किस प्रकार पर्यावरण-संबंधी चुनौतियों को हल करके एक उपयुक्त संसार बनाने में भूमिका निभाता है।",
+              explanation: "हम किताब से बाहर निकलकर प्रयोगों से सीखेंगे! इससे हमें अपनी पृथ्वी की देखभाल करना भी समझ आएगा।"
+            },
+            {
+              id: "p5",
+              text: "आइए, अब पुनः इस पुस्तक पर वापस आते हैं। इस पुस्तक में आप—भौतिक विज्ञान और रसायन विज्ञान से लेकर जीव विज्ञान तथा भू-विज्ञान तक विज्ञान के विभिन्न क्षेत्रों के विभिन्न विषयों को पढ़ेंगे। हमें ऐसा लग सकता है कि ये भिन्न-भिन्न अध्यायों में प्रस्तुत किए जा रहे हैं परंतु जैसा कि हमने कक्षा 6 में भी कहा था ये सभी परस्पर जुड़े हुए हैं। किसी एक क्षेत्र के वैज्ञानिक-विचार प्रायः अन्य क्षेत्रों में भी खोज को प्रोत्साहित करते हैं। कम से कम दूसरे क्षेत्र में प्रश्न पूछने की अनुमति तो देते ही हैं। अतः आइए, इस वर्ष की अपनी पाठ्यपुस्तक की यात्रा का शुभारंभ करते हैं। हम अपने आस-पास के पदार्थों के गुणधर्मों को देखने से आरंभ करेंगे। हम अधिकांशतः उन वस्तुओं के विषय में जानेंगे जिनका हम अनुभव तो करते हैं परंतु शायद ही उन पर प्रश्न पूछते हैं, जैसे—कुछ फल खट्टे क्यों होते हैं? जब हम अपने विद्यालय के गणवेश (वर्दी) पर लगे हल्दी के दाग धोते हैं तो क्या होता है?",
+              explanation: "हम भौतिकी, रसायन विज्ञान, जीव विज्ञान और भू-विज्ञान पढ़ेंगे। ये सब आपस में एक पहेली की तरह जुड़े हुए हैं।"
+            },
+            {
+              id: "p6",
+              text: "फिर हम आगे बढ़ेंगे और कुछ विद्युत बैटरियों, तारों और बल्बों के साथ प्रयोग करते हुए पदार्थों के कुछ अन्य प्रकार के गुणधर्मों को जानने का प्रयास करेंगे। बल्ब को प्रकाशित करने के लिए हमें किस प्रकार के पदार्थों की आवश्यकता होती है? इससे हमें पदार्थों का उनके गुणधर्मों के आधार पर वर्गीकरण करने में सहायता मिलेगी और हम धातुओं एवं अधातुओं के संसार में प्रवेश करेंगे।",
+              explanation: "हम प्रयोग करके देखेंगे कि बल्ब कैसे जलता है, और धातुओं तथा अधातुओं के बीच का अंतर समझेंगे।"
+            },
+            {
+              id: "p7",
+              text: "हम अपने अनुभवों से जानते हैं कि टॉर्च की बैटरी अंततः समाप्त हो जाती है और पुनः उपयोग में नहीं लाई जा सकती। आगे हम यह जानने का प्रयत्न करेंगे कि हमारे आस-पास किस प्रकार के परिवर्तन होते रहते हैं। कुछ परिवर्तन अस्थायी होते हैं जबकि कुछ स्थायी होते हैं।",
+              explanation: "हम अपने आस-पास के बदलावों को देखेंगे। कुछ चीजें वापस पहले जैसी हो सकती हैं, और कुछ हमेशा के लिए बदल जाती हैं।"
+            },
+            {
+              id: "p8",
+              text: "हम देखते हैं कि बैटरियाँ समाप्त हो जाती हैं, बर्फ पिघलकर जल बन जाती है, फल पक जाते हैं, चट्टानें टूटकर पत्थरों में परिवर्तित हो जाती हैं आदि-आदि। ये सभी किस प्रकार के परिवर्तन हैं? इनमें से कुछ परिवर्तन या पदार्थों को गरम करने पर ही होते हैं या गरम करने पर तीव्र गति से होते हैं। इसके साथ हम देखेंगे कि ऊष्मा किस प्रकार प्रवाहित होती है—चाहे वह गिलास में रखे एक बर्फ के टुकड़े का पिघलना हो अथवा किसी ग्लेशियर का पिघलना। जल सर्वत्र व्याप्त होता है और सूर्य से आ रही गरमी के कारण यह समुद्रों से वाष्पित होकर वर्षा के रूप में नीचे गिरता है और भूमि में रिसता है।",
+              explanation: "हम जानेंगे कि गर्मी चीजों को कैसे बदलती है, जैसे बर्फ का पानी बनना, और बारिश का चक्र कैसे काम करता है।"
+            },
+            {
+              id: "p9",
+              text: "ये परिवर्तन हमारे आस-पास के केवल उन्हीं पदार्थों में नहीं होते हैं जिन्हें हम देख पाते हैं अपितु ये परिवर्तन जल आदि में भी होते हैं जिन्हें हम स्पष्ट रूप से देख नहीं पाते हैं। जैसे-जैसे हम बड़े होते हैं, हमारे शरीर में भी परिवर्तन होते हैं। विशेषकर विद्यालय के मध्य स्तर की आयु में शरीर में तीव्रता से परिवर्तन होते हैं! ऐसा क्यों? जीवन के लिए मनुष्यों में ही नहीं अपितु जंतुओं में भी जैविक प्रक्रम आवश्यक होते हैं। शारीरिक वृद्धि के लिए हमें श्वसन और भोजन की आवश्यकता होती है। भोजन से पोषक तत्त्व रक्त द्वारा पूरे शरीर में जाते हैं और इस प्रकार अन्य प्रक्रम भी होते हैं। परंतु ऐसा केवल जंतुओं में ही क्यों होता है? क्या पौधों को वृद्धि के लिए भोजन की आवश्यकता नहीं होती है? वे अपना भोजन कैसे प्राप्त करते हैं? क्या वे भी साँस लेते हैं? कैसे? जैसे-जैसे हमारी पृथ्वी पर जीवन का विकास हुआ, हमारे इस ग्रह ने इसे सुंदर और सावधानीपूर्वक संतुलित करना सीख लिया है। अच्छा, समय क्या होता है? दीवार पर टँगी घड़ी अथवा कलाई पर बँधी घड़ी हमें समय बताती है और यह कैसे बीतता है यह भी। हम सुबह विद्यालय जाने के लिए तैयार होते हैं और रात को सोने की तैयारी करते हैं परंतु क्या आपने कभी सोचा है कि हम समय को कैसे मापते हैं? और कोई क्रियाएँ कितनी तीव्रता से होती हैं?",
+              explanation: "हम सीखेंगे कि हमारे शरीर और पौधे कैसे बढ़ते हैं, और 'समय' का असली मतलब क्या है।"
+            },
+            {
+              id: "p10",
+              text: "विद्युत से चलने वाली घड़ियों और डिजिटल घड़ियों के युग से बहुत पहले, प्रारंभ में मनुष्य सूर्य के कारण बनने वाली वस्तुओं की परछाई को देखते थे और परछाई की स्थिति देखकर समय बताते थे। प्रकाश और परछाइयाँ केवल छाया-पुतली अथवा समय बताने के लिए ही उपयोगी नहीं हैं अपितु प्रकाश हमें देखने में भी सहायता करता है। वर्तमान में हमने प्रकाश उत्पन्न करने की अनेक विधियाँ विकसित कर ली हैं (जिससे हम रात में सूर्य के प्रकाश के बिना भी किसी पुस्तक को पढ़ सकते हैं)। इससे भी अधिक महत्त्वपूर्ण यह है कि प्रकाश की प्रकृति के विषय में प्रश्न पूछने से हमें उस ब्रह्मांड की एक गहरी समझ प्राप्त हुई है, जिसमें हम रहते हैं। प्रकाश और परछाइयाँ केवल घर में हमारे आस-पास की वस्तुओं तक ही सीमित नहीं हैं, यद्यपि इसके विषय में हम बाद में पढ़ेंगे।",
+              explanation: "स्मार्टवॉच से बहुत पहले, लोग समय देखने के लिए धूप और परछाई का इस्तेमाल करते थे! ब्रह्मांड को समझने के लिए प्रकाश बहुत ज़रूरी है।"
+            },
+            {
+              id: "p11",
+              text: "पृथ्वी और चंद्रमा की भी परछाइयाँ बनती हैं जिससे ग्रहण जैसी रोचक परिघटनाएँ होती रहती हैं। दिन और रात होते हैं जो सूर्य से प्राप्त प्रकाश से निर्धारित होते हैं। इन सभी को समझने के लिए हमें यह जानना होगा कि पृथ्वी अपने अक्ष पर किस प्रकार घूमती है, चंद्रमा किस प्रकार पृथ्वी के चारों ओर घूमता है और पृथ्वी किस प्रकार सूर्य के चारों ओर चक्कर लगाती है तथा इन सभी का प्रभाव हमारे जीवन पर किस प्रकार पड़ता है? इन सबसे आपका सिर अवश्य चकरा गया होगा फिर भी आप इनके विषय में विचार कीजिए। क्या यह आश्चर्यजनक नहीं है कि जिस अद्भुत संसार में हम रहते हैं, उससे हम अचंभित भी हो सकते हैं?",
+              explanation: "अंतरिक्ष में परछाइयों के कारण ग्रहण होते हैं। पृथ्वी के घूमने से दिन, रात और मौसम बदलते हैं।"
+            },
+            {
+              id: "p12",
+              text: "इसके बाद के अध्यायों में आप सामान्य अवलोकन करेंगे, कुछ रोचक प्रयोग करेंगे और उन विषयों पर गहनता से विचार भी करेंगे जिन पर सावधानीपूर्वक विचार करने की आवश्यकता है। प्रत्येक अध्याय आपके पहले से ज्ञात ज्ञान पर आधारित है और ये आपको प्रश्न पूछने, खोज करने, व्यावहारिक प्रयोग करने और एक वैज्ञानिक की तरह सोचने के लिए प्रोत्साहित करते हैं! आप पाएँगे कि जो प्रयोग हमारे विचार से होने वाली घटना की पुष्टि करते प्रतीत होते हैं, वे भी कुछ अतिरिक्त प्रश्नों को जन्म दे सकते हैं और उनके लिए अधिक प्रयोगों और अधिक प्रश्नों की आवश्यकता हो सकती है।",
+              explanation: "प्रयोग करने के लिए तैयार हो जाइए, खूब सारे सवाल पूछिए और एक असली वैज्ञानिक की तरह सोचिए!"
+            },
+            {
+              id: "p13",
+              text: "1.1 आनंददायक अन्वेषण!\nक्रियाकलाप 1.1—उत्तरों के प्रश्न बनाइए\nविद्यालय में अथवा परीक्षाओं में आपको प्रायः प्रश्न दिए जाते हैं और आपसे उनके उत्तर देने की अपेक्षा रखी जाती है। आइए, हम इस प्रक्रिया को उलट देते हैं। वैज्ञानिकों की तरह सोचने के लिए रोचक प्रश्न पूछना भी महत्त्वपूर्ण है। महान वैज्ञानिक केवल प्रश्नों के उत्तर ही नहीं देते हैं अपितु वे अद्भुत प्रश्न भी पूछते हैं! आपको याद होगा कि गत वर्ष हमने कहा था—“बुद्धिमान होने के लिए आपको प्रश्न पूछने वाला बनना भी आवश्यक है।”",
+              explanation: "आमतौर पर आप सवालों के जवाब देते हैं, लेकिन वैज्ञानिकों को सवाल पूछना पसंद है। समझदार होने का मतलब है 'क्यों?' पूछना।"
+            },
+            {
+              id: "p14",
+              text: "नीचे लिखे गए उत्तरों को देखिए। आपका कार्य ऐसे प्रश्नों का अथवा परिस्थितियों का निर्माण करना है जो अत्यंत जिज्ञासु, रचनात्मक एवं रोचक हों तथा आपको प्रदत्त उत्तरों की ओर ले जा सकें। कोई भी प्रश्न कभी गलत नहीं होता है, अतः अपनी कल्पनाओं को उड़ान भरने दीजिए! इस तरह के अभ्यास से आप बहुत अधिक परिचित नहीं हैं। अतः आपकी सहायता के लिए यहाँ एक उदाहरण भी दिया गया है! मान लीजिए कि आपका उत्तर था—“इसे ठीक आधा कर दो।” यह किस प्रश्न का उत्तर हो सकता है? इसके लिए अनेक उत्तर हो सकते हैं। जैसे—“कैसे सुनिश्चित करेंगे कि हमें तरबूज का बराबर भाग प्राप्त हो?” या “मेरा निबंध विस्तृत है, मैं इसे लिफाफे में नहीं रख सकती/सकता” अथवा “मैं इतने लंबे गीत पर नृत्य नहीं कर सकती/सकता” ये सभी परिस्थितियाँ एक दूसरे से बहुत भिन्न हैं! तो आइए, देखते हैं आप किस प्रकार के रचनात्मक प्रश्न पूछ सकते हैं!",
+              explanation: "रचनात्मक बनिए! मैं आपको जवाब दूँगा, और आपका काम उस जवाब के लिए एक मज़ेदार या रोचक सवाल बनाना है।"
+            },
+            {
+              id: "p15",
+              text: "प्रश्न—______________________________________________?\nउत्तर—बस थोड़ा दूध डालें।\n\nप्रश्न—______________________________________________?\nउत्तर—क्योंकि बिल्ली के दाँत टेढ़े थे।\n\nप्रश्न—______________________________________________?\nउत्तर—घबराइए मत, मेरे पास तौलिया है।\n\nप्रश्न—______________________________________________?\nउत्तर—42\n\n(कृपया अधिक रोचक प्रश्न पूछिए किंतु पूर्वानुमानित प्रश्न न पूछें जैसे “32+10 कितना होता है?” अथवा “जीवन, ब्रह्मांड इत्यादि का क्या मर्म है?”)",
+              explanation: "इन खाली जगहों में अपनी कल्पना से सबसे मज़ेदार और रचनात्मक सवाल भरने की कोशिश करें!"
+            }
+          ]
+        },
+        ur: {
+          title: "سائنس کی ہر لمحہ بدلتی دنیا",
+          direction: "rtl",
+          preface:
+            "جب NCERT کی کتابیں آن لائن دستیاب ہیں، تو بچوں سے کتابوں کا بوجھ اٹھانا اور والدین پر کتابیں خریدنے کا بوجھ ڈالنا کہاں تک جائز ہے؟ اکثر ایک بچے کی پڑھی ہوئی کتابیں دوسرے بچوں کے لیے نعمت ہوتی ہیں۔ اگر ہمیں طلبہ کو واقعی اعلیٰ سطح کا بنانا ہے، تو انہیں سہولیات فراہم کرنا اولین ترجیح ہونی چاہیے، نہ کہ اپنا فائدہ دیکھنا۔ جب ہم اپنے 'حال' کو سنواریں گے، تبھی ہمارا 'مستقبل' روشن ہوگا۔ درحقیقت، یہی بچے ہمارا حال اور مستقبل دونوں ہیں۔",
+          content: [
+            {
+              id: "p1",
+              text: "ہمیں امید ہے کہ آپ نے گریڈ 6 میں ’تجسّس‘ کے ذریعے اپنی سیر و سیاحت میں لطف اُٹھایا ہوگا اور اب آپ سائنس کی حیرت انگیز دنیا میں اپنا سفر جاری رکھنے کے لیے تیار ہیں۔ ایک بار پھر بتا دیں کہ یہ صرف حقائق پر مبنی درسی کتاب نہیں ہے۔ یہ سوال کرنے، تجربات انجام دینے اور اس خوب صورت دنیا کو سمجھنے کی کوشش کے ہمراہ تلاش و جستجو کا پیغام ہے۔ سائنس کی دنیا ہر چیز کا احاطہ کرتی ہے، چاہے چھوٹی ہو یا بڑی، قریب ہو یا دور۔ ہم کسی پتی کے اندر مختصر خلیوں کو غور سے دیکھ رہے ہوں یا سورج اور ستاروں کی حرکت کا مشاہدہ کر رہے ہوں۔ ہم گھر میں اپنے گرد و نواح کی اشیا کی جانچ کر رہے ہوں یا اس پر تبادلۂ خیال کر رہے ہوں کہ زیرِ زمین پانی کیسے بہتا ہے۔ آپ جوں جوں اس کتاب کے ابواب پڑھتے جائیں گے تو آپ ایسی نئی سیریں شروع کریں گے جو آپ کی سوچ کو آزمائش میں ڈالیں گی، آپ کے علم میں اضافہ کریں گی اور آپ کو اپنے سے چھوٹی چھوٹی دریافتیں کرنے کے قابل بنا سکتی ہیں۔",
+              explanation: "خوش آمدید! یہ کتاب صرف حقائق کو یاد کرنے کے بارے میں نہیں ہے۔ یہ اپنے ارد گرد کی ہر چیز کو دریافت کرنے کا ایک ٹول ہے۔"
+            },
+            {
+              id: "p2",
+              text: "اس سے پہلے کہ ہم اپنے دل چسپ سفر میں ڈوب جائیں، ایک لمحے کے لیے اس کتاب کی ایک خصوصیت پر غور کریں۔ اس کے صفحات کے اعداد دیکھیے۔ ان میں تتلی کی مزے دار اُڑان اور کاغذی جہاز کے اُڑنے کو دکھایا گیا ہے۔ جس طرح تتلی آزادی سے پروں کو پھڑپھڑاتی ہے اور کاغذی جہاز آسمان میں اُڑتا ہے، جب تجسّس بڑھتا رہتا ہے تو آموزش اُڑان بھرتی ہے۔ کیا آپ جانتے تھے کہ کاغذی جہاز جیسی معمولی سی چیز سے اُڑان کی حقیقی سائنسی دریافتوں کی تحریک ملی؟ پرندوں کے پروں کا مطالعہ کرنے والے ابتدائی ایجادات کاروں سے ہوائی جہاز بنانے والے جدید انجینئروں تک، اُڑنے کے خواب کی ابتدا معمولی مشاہدات اور تجربوں سے ہوئی۔ بہرحال، آپ ہر صفحہ پلٹتے جائیں، اپنے تخیل کو اُڑان بھرنے دیں۔ نئے خیالوں کی تلاش و جستجو کریں، حیرت انگیز باتوں کی دریافت کریں اور آسمان کو چھوئیں۔",
+              explanation: "صفحہ نمبروں پر غور کریں! جس طرح ایک کاغذی ہوائی جہاز آزادی سے اڑتا ہے، جب آپ متجسس رہتے ہیں اور سوالات پوچھتے ہیں تو آپ کا دماغ نئی اڑان بھرتا ہے۔"
+            },
+            {
+              id: "p3",
+              text: "تلاش و جستجو کا تعلق بے شک فطرت میں مختلف اشیا کے بارے میں نئے حقائق کی دریافت یا انہیں جاننے سے نہیں ہے۔ جیسا کہ ہم نے گریڈ 6 میں بتایا، سائنس تجسّس کا خیر مقدم کرتی ہے، سوالات پوچھتی ہے اور نہ جانے والے پر اپنے راز کھولتی ہے۔ گریڈ 7 میں ہم زیادہ گہرے سوالات پوچھنے کی کوشش کریں گے۔ مثلاً چیزیں کیسے کام کرتی ہیں؟ واقعات اس طرح کیوں رونما ہوتے ہیں، جس طرح وہ ہوتے نظر آتے ہیں؟ اور ہم ان نمونوں سے کیا سیکھتے ہیں جو ہمیں فطرت میں نظر آتے ہیں۔",
+              explanation: "سائنس سوچنے کا ایک طریقہ ہے۔ اس سال، ہم جاسوسوں کی طرح کام کریں گے اور بڑے سوالات پوچھیں گے جیسے یہ کیسے کام کرتا ہے؟"
+            },
+            {
+              id: "p4",
+              text: "ایسا کرنے کے لیے ہمیں اس کتاب سے اور شاید کمرۂ جماعت سے باہر قدم رکھ کر سرگرمیوں اور تجربات کے ذریعے دنیا کو محسوس کرنا ہوگا۔ یہ وہ تجربات ہیں جو ہمیں امید ہے دل چسپ اور پُرجوش تو ہوں گے ہی، ساتھ ہی وہ اپنے ماحول کو زیادہ گہرائی سے سمجھ پیدا کرنے اور اس سیارے پر اپنی حیثیت کو جاننے کی سمت میں ایک اہم قدم ثابت ہوں گے۔ ہم سمجھتے ہیں کہ اس سے سائنس کو دریافت کے مسلسل عمل کے طور پر سمجھنے میں بھی مدد ملے گی اور صرف دریافت کے بارے میں ہی نہیں بلکہ ذمہ داری سے متعلق بھی۔ سائنس کے کم عمر تحقیق کار کے طور پر آپ جلد ہی دیکھیں گے کہ کس طرح انسانی سرگرمیوں کا تعلق فطری دنیا کے واقعات سے قائم ہوتا ہے اور انہیں ہم کس طرح اپنے معاشرے سے جوڑتے ہیں۔ ہمیں امید ہے کہ آپ اُس کردار کو بھی دیکھیں گے جو سائنس، ماحولیاتی مسائل کو حل کرنے اور زیادہ پائیدار دنیا کی تخلیق میں ادا کر سکتی ہے۔",
+              explanation: "ہم کتاب سے باہر نکل کر تجربات کے ذریعے سیکھیں گے! اس سے ہمیں اپنی زمین کی دیکھ بھال کرنا بھی سمجھ آئے گا۔"
+            },
+            {
+              id: "p5",
+              text: "لیکن آئیے، ابھی ہم اس کتاب کی طرف واپس چلیں۔ آپ فزکس اور کیمسٹری سے لے کر حیاتیات اور ارضی سائنسز تک سائنس کے مختلف میدانوں کے موضوعات کے بارے میں پڑھیں گے۔ اس کے باوجود کہ یہ شاید مختلف ابواب لگیں، بالکل اُسی طرح جیسے ہم نے گریڈ 6 میں کہا، وہ سب باہم مربوط ہیں۔ ایک میدانِ کار کے سائنسی خیالات اکثر دوسرے میدانِ کار میں دریافتوں کو تحریک دیتے ہیں۔ تو آئیے! اس سال اپنی کتاب کا سفر شروع کریں۔ ہم اپنے اردگرد موجود اشیا کی خصوصیات کے مشاہدے سے آغاز کریں گے۔ یعنی زیادہ تر اُن چیزوں کا مشاہدہ جو ہمارے تجربے میں آتی ہیں۔ جیسے بعض پھل کھٹے کیوں ہوتے ہیں؟ جب ہم اپنی اسکول کی یونیفارم سے ہلدی کا داغ دھوتے ہیں تو کیا ہوتا ہے؟",
+              explanation: "ہم فزکس، کیمسٹری، بیالوجی اور ارتھ سائنس پڑھیں گے۔ یہ سب آپس میں ایک پہیلی کی طرح جڑے ہوئے ہیں۔"
+            },
+            {
+              id: "p6",
+              text: "پھر ہم آگے بڑھتے ہوئے اشیا کے دیگر اوصاف کو جاننے کی کوشش کرنے کے لیے کچھ بجلی کی بیٹریوں، بلبوں اور تاروں سے کھیلتے ہیں۔ کسی بلب کو روشن کرنے کے لیے ہمیں کس طرح کی اشیا کی ضرورت ہے؟ اس سے ہم اوصاف کی بنیاد پر اشیا کی زمرہ بندی کے بارے میں جانیں گے اور ہم دھاتوں اور غیر دھاتوں کی دنیا میں داخل ہوں گے۔",
+              explanation: "ہم تجربہ کر کے دیکھیں گے کہ بلب کیسے جلتا ہے، اور دھاتوں اور غیر دھاتوں کے درمیان فرق سمجھیں گے۔"
+            },
+            {
+              id: "p7",
+              text: "اپنے تجربات سے ہم جانتے ہیں کہ ٹارچ کی بیٹری آخرکار کام کرنا بند کر دیتی ہے اور اسے دوبارہ استعمال نہیں کیا جا سکتا۔ ہم اس کی وجہ بھی معلوم کریں گے کہ ہمارے اردگرد کس طرح کی تبدیلیاں واقع ہو رہی ہیں۔ کچھ تبدیلیوں کو پلٹا جا سکتا ہے اور کچھ کو پلٹا نہیں جا سکتا۔",
+              explanation: "ہم اپنے ارد گرد کی تبدیلیوں کو دیکھیں گے۔ کچھ چیزیں واپس پہلے جیسی ہو سکتی ہیں اور کچھ ہمیشہ کے لیے بدل جاتی ہیں۔"
+            },
+            {
+              id: "p8",
+              text: "بیٹریاں کام کرنا بند کر دیتی ہیں، برف پگھل کر پانی بن جاتا ہے، پھل پکتے ہیں، چٹانیں کنکروں کی شکل میں ٹوٹتی ہیں۔ یہ کس طرح کی تبدیلیاں ہیں؟ ان میں سے بعض تبدیلیاں چیزوں کو گرم کیے جانے پر واقع ہوتی ہیں یا زیادہ تیزی سے واقع ہوتی ہیں۔ ہم اس کا مشاہدہ کریں گے کہ حرارت کا بہاؤ کیسے ہوتا ہے۔ وہ چاہے کسی گلاس میں آئس کیوب کا پگھلنا ہو یا گلیشیئر کا۔ پانی بے شک ہر جگہ ہوتا ہے اور سورج کی حرارت سمندروں سے اس کی تبخیر کرتی ہے اور وہ شاید کہیں دور زمین پر قطروں کی شکل میں بکھر کر بارش کی شکل میں گر جاتا ہے۔",
+              explanation: "ہم جانیں گے کہ حرارت چیزوں کو کیسے بدلتی ہے، جیسے برف کا پانی بننا، اور بارش کا چکر کیسے کام کرتا ہے۔"
+            },
+            {
+              id: "p9",
+              text: "تاہم یہ صرف ہمارے آس پاس کی چیزوں میں ہونے والی تبدیلیاں نہیں ہیں جو ہمیں نظر آتی ہیں یا پانی میں ہونے والی پوشیدہ تبدیلیاں جو ہمیں نظر نہیں آتیں۔ جوں جوں ہم بڑے ہوتے ہیں، ہمارے جسم میں بھی تبدیلیاں ہوتی رہتی ہیں۔ خصوصاً مڈل اسکول کے برسوں میں ہمارے جسم میں تیزی سے تبدیلی آتی ہے۔ اس کی وجہ کیا ہے؟ صرف انسانوں میں ہی نہیں، زندگی میں ہونے والی تبدیلیاں تمام حیوانات کی بقا کے لیے بھی ضروری ہیں۔ اپنی نشوونما کے لیے ہمیں کھانے اور سانس لینے کی ضرورت ہوتی ہے۔ خون غذا سے غذائی اجزا لے کر پورے جسم میں پہنچاتا ہے، لیکن ایسا جانوروں میں ہی کیوں ہوتا ہے؟ وہ اپنی غذا کیسے حاصل کرتے ہیں؟ کیا وہ بھی سانس لیتے ہیں؟ کیسے؟ اس مدت کے دوران جس میں ہمارے سیارۂ زمین پر زندگی کا ارتقا ہوا، اس کا پتہ چلا گیا ہے کہ اسے خوب صورت اور احتیاط سے متوازن انداز میں کیسے انجام دیا جائے۔ آہ، لیکن وقت کیا ہوتا ہے؟ دیوار پر لگی یا کلائی پر بندھی گھڑی ہمیں وقت تو بتاتی ہے اور وہ کیسے گزرا ہے۔ ہم صبح اسکول جانے کے لیے تیار ہوتے ہیں اور رات کو سونے کے لیے، لیکن کیا آپ نے اس بارے میں سوچا ہے کہ ہم وقت کو کیسے ناپتے ہیں؟ اور کوئی واقعہ کتنی تیزی سے رونما ہوتا ہے؟",
+              explanation: "ہم سیکھیں گے کہ ہمارا جسم اور پودے کیسے بڑھتے ہیں، اور وقت کا اصلی مطلب کیا ہے۔"
+            },
+            {
+              id: "p10",
+              text: "بجلی کی گھڑیوں اور ڈیجیٹل گھڑیوں سے بہت پہلے ابتدائی انسان سورج کی روشنی میں اشیا کی پرچھائیوں کا مشاہدہ کرتے اور وقت بتانے کے لیے پرچھائیوں کی حالتوں سے کام لیتے تھے۔ روشنی اور پرچھائیاں کٹھ پتلیوں یا وقت بتانے کے لیے ہی مفید نہیں ہوتیں۔ فطری طور پر روشنی دیکھنے میں ہماری مدد کرتی ہے اور آج ہم نے روشنی پیدا کرنے کے بہت سے طریقے وضع کر لیے ہیں۔ تاکہ ہم کوئی کتاب رات کے وقت پڑھ سکیں، جب سورج نہ بھی نکلا ہو۔ لیکن زیادہ اہم بات یہ ہے کہ روشنی کی نوعیت کے بارے میں سوال پوچھنے سے اُس کائنات کی فہم جس میں ہم رہتے ہیں، زیادہ گہری ہو گئی ہے۔ اگرچہ ہم اس کے بارے میں آگے چل کر ہی جانیں گے۔ روشنی اور پرچھائیاں گھر پر ہمارے اردگرد کی اشیا تک ہی محدود نہیں ہیں۔",
+              explanation: "اسمارٹ واچ سے بہت پہلے، لوگ وقت دیکھنے کے لیے دھوپ اور پرچھائی کا استعمال کرتے تھے! کائنات کو سمجھنے کے لیے روشنی بہت ضروری ہے۔"
+            },
+            {
+              id: "p11",
+              text: "زمین اور چاند بھی اپنا سایہ ڈال سکتے ہیں جس کے نتیجے میں چاند گرہن اور سورج گرہن کے دل کش واقعات رونما ہوتے ہیں اور یقیناً ہم دن اور رات بھی ہوتے ہوئے دیکھتے ہیں جن کا انحصار سورج سے حاصل ہونے والی روشنی پر ہے۔ یہ تمام باتیں سمجھنے کے لیے ہمیں یہ جاننے کی ضرورت ہے کہ زمین اپنے محور پر کیسے گھومتی ہے، چاند زمین کے گرد کیسے چکر لگاتا ہے اور زمین سورج کے چاروں طرف کیسے گردش کرتی ہے، اور ان حرکات کا ہمارے خوب صورت سیارے کی زندگی پر کیا اثر پڑتا ہے۔ اگرچہ ان باتوں کو سن کر آپ کا سر چکرا جائے گا، اس کے بارے میں سوچیے۔ کیا یہ حیرت کی بات نہیں کہ ہم انسان ایسی حیران کن دنیا پر تعجب کر سکتے ہیں؟",
+              explanation: "خلا میں پرچھائیوں کی وجہ سے گرہن ہوتے ہیں۔ زمین کے گھومنے سے دن، رات اور موسم بدلتے ہیں۔"
+            },
+            {
+              id: "p12",
+              text: "آگے کے ابواب میں آپ آسان مشاہدات کریں گے، تجربات انجام دیں گے اور اُن موضوعات پر پوری گہرائی سے سوچیں گے جو احتیاط سے غور و فکر کا تقاضا کرتے ہیں۔ ہر باب آپ کے گزشتہ علم میں اضافہ کرتا ہے اور سوالات پوچھنے، تلاش و جستجو، براہِ راست تجربے کرنے اور ایک سائنس دان کی طرح سوچنے کی ترغیب دیتا ہے۔ جیسا کہ آپ دیکھیں گے کہ وہ تجربات بھی جو اس کی تصدیق کریں گے کہ آگے رونما ہونے والا واقعہ آپ کے سوچنے کے مطابق ہی ہے، شاید آپ کو بعض اضافی سوالات کی طرف لے جائیں جن کے لیے مزید تجربات اور سوالات کی ضرورت ہو۔",
+              explanation: "تجربہ کرنے کے لیے تیار ہو جائیں، خوب سارے سوالات پوچھیں اور ایک اصلی سائنسدان کی طرح سوچیں!"
+            },
+            {
+              id: "p13",
+              text: "1.1 پُر لطف تلاش و جستجو!\nسرگرمی 1.1: جواب پر سوال کریں\nاسکول میں یا جانچوں کے دوران، آپ کو عموماً سوالات دیے جاتے ہیں اور آپ سے اُن کے جوابات تلاش کرنے کی توقع کی جاتی ہے۔ لیکن آئیے! اس عمل کو پلٹ دیں۔ ایک سائنس دان کی طرح سوچنے کے لیے دل چسپ سوالات پوچھنا بھی یکساں طور پر ضروری ہے۔ بڑے سائنس دان سوالوں کے صرف جواب ہی نہیں دیتے بلکہ وہ حیرت میں ڈالنے والے سوالات بھی پوچھتے ہیں۔ یاد رکھیں کہ پچھلے سال ہم نے کہا تھا، ’’عقل مند شخص ہونے کے لیے آپ کو لازماً سوال پوچھنے والا شخص ہونا چاہیے۔‘‘",
+              explanation: "عام طور پر آپ سوالوں کے جواب دیتے ہیں، لیکن سائنسدانوں کو سوال پوچھنا پسند ہے۔ سمجھدار ہونے کا مطلب ہے کیوں پوچھنا۔"
+            },
+            {
+              id: "p14",
+              text: "مندرجہ ذیل جوابات پر نظر ڈالیں۔ آپ کا کام پُر تجسّس، تخلیقی اور تفریحی سوال یا صورتِ حال لے کر آنا ہے جو آپ کو ان جوابات تک پہنچا سکے۔ سوالات کبھی بھی غلط نہیں ہوتے، اس لیے اپنے تخیل کو بے لگام چھوڑ دیں! چونکہ آپ اس طرح کی مشقوں سے بہت مانوس نہیں ہیں، ہاں آپ کی مدد کے لیے ایک مثال دی جا رہی ہے۔ فرض کریں کہ جواب تھا ’اسے بس آدھا کر دیں‘۔ یہ فقرہ کس بات کا جواب ہو سکتا ہے؟ ’یہ ہم کس طرح یقینی بنائیں کہ کیک کا مساوی حصہ ملے‘، ’میرا مضمون بہت لمبا ہے‘، تک کچھ بھی ہو سکتا ہے یا یہ کہ ’میں اسے لفافے میں اچھی طرح نہیں رکھ سکتی/سکتا‘ یا یہ بھی کہ ’میں اپنے لمبے گانے پر رقص نہیں کر سکتی/سکتا‘، یہ ایک دوسرے سے بہت مختلف ہیں۔ تو آئیے! دیکھیں کہ آپ کس طرح کے تخلیقی سوالات پوچھ سکتے ہیں؟",
+              explanation: "تخلیقی بنیں! میں آپ کو جواب دوں گا، اور آپ کا کام اس جواب کے لیے ایک مزیدار یا دلچسپ سوال بنانا ہے۔"
+            },
+            {
+              id: "p15",
+              text: "سوال: ________________________________________________؟\nجواب: بس تھوڑا سا دودھ ملائیے۔\n\nسوال: ________________________________________________؟\nجواب: کیونکہ بلی کے دانت ٹیڑھے تھے۔\n\nسوال: ________________________________________________؟\nجواب: گھبرائیے مت، میرا تولیہ میرے پاس ہے۔\n\nسوال: ________________________________________________؟\nجواب: 42\n\n(براہِ کرم ’32+10 کتنا ہوتا ہے؟‘ یہاں تک کہ ’زندگی، کائنات اور ہر چیز کا کیا جواب ہے؟‘ جیسے زیادہ دل چسپ اور غیر واضح سوالات پوچھیں۔)",
+              explanation: "ان خالی جگہوں میں اپنی تخیل سے سب سے مزیدار اور تخلیقی سوالات بھرنے کی کوشش کریں!"
+            }
+          ]
+        }
+      };
+
+      const doodleArt = {
+        microscope: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M17 34h16"></path>
+            <path d="M12 39h24"></path>
+            <path d="M21 13l6 6"></path>
+            <path d="M25 9l4 4"></path>
+            <path d="M18 28c0-4 2-7 6-11l4 4c-4 4-5 7-5 11"></path>
+            <path d="M30 15l4-4"></path>
+            <path d="M17 34c-3 0-6-2-6-5"></path>
+          </svg>
+        `,
+        star: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 7l3 10 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1z"></path>
+            <path d="M10 10l2 2"></path>
+            <path d="M36 10l2-2"></path>
+          </svg>
+        `,
+        plane: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 23l31-12-8 26-5-10z"></path>
+            <path d="M18 24l8 3"></path>
+          </svg>
+        `,
+        butterfly: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 15c-5-7-13-6-13 1 0 4 3 8 10 8"></path>
+            <path d="M24 15c5-7 13-6 13 1 0 4-3 8-10 8"></path>
+            <path d="M24 33c-5 7-13 6-13-1 0-4 3-8 10-8"></path>
+            <path d="M24 33c5 7 13 6 13-1 0-4-3-8-10-8"></path>
+            <path d="M24 13v22"></path>
+            <path d="M22 11l-2-3"></path>
+            <path d="M26 11l2-3"></path>
+          </svg>
+        `,
+        bird: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 24c5-7 9-9 16-6 5-6 11-6 16 0"></path>
+            <path d="M17 26c3 2 6 2 9 0"></path>
+          </svg>
+        `,
+        earth: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="13"></circle>
+            <path d="M11 24h26"></path>
+            <path d="M24 11c4 3 6 8 6 13s-2 10-6 13"></path>
+            <path d="M24 11c-4 3-6 8-6 13s2 10 6 13"></path>
+          </svg>
+        `,
+        flask: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M20 10h8"></path>
+            <path d="M22 10v8l-8 13a6 6 0 0 0 5 9h10a6 6 0 0 0 5-9l-8-13v-8"></path>
+            <path d="M17 31c3-2 11-2 14 0"></path>
+          </svg>
+        `,
+        bulb: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M17 20a7 7 0 1 1 14 0c0 3-1 5-4 8h-6c-3-3-4-5-4-8z"></path>
+            <path d="M21 31h6"></path>
+            <path d="M20 35h8"></path>
+            <path d="M24 8v4"></path>
+          </svg>
+        `,
+        battery: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M14 17h18v14H14z"></path>
+            <path d="M32 21h3v6h-3"></path>
+            <path d="M18 24h6"></path>
+            <path d="M21 21v6"></path>
+          </svg>
+        `,
+        snowflake: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 10v28"></path>
+            <path d="M10 24h28"></path>
+            <path d="M15 15l18 18"></path>
+            <path d="M33 15L15 33"></path>
+          </svg>
+        `,
+        flame: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M25 10c3 6 10 8 10 16a11 11 0 1 1-22 0c0-5 3-9 8-13 1 4 3 5 4 7 1-4 0-6 0-10z"></path>
+          </svg>
+        `,
+        droplet: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 11c6 8 10 12 10 18a10 10 0 1 1-20 0c0-6 4-10 10-18z"></path>
+          </svg>
+        `,
+        leaf: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M35 13c-14 0-22 8-22 18 0 6 4 9 9 9 10 0 18-8 18-22-2-3-3-5-5-5z"></path>
+            <path d="M18 31c5-4 10-8 15-11"></path>
+          </svg>
+        `,
+        clock: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="13"></circle>
+            <path d="M24 17v8l5 3"></path>
+          </svg>
+        `,
+        moon: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M29 10c-7 2-11 8-11 15 0 6 4 12 10 14-2 1-4 1-6 1-8 0-14-7-14-15S14 10 22 10c2 0 5 0 7 0z"></path>
+          </svg>
+        `,
+        sun: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="7"></circle>
+            <path d="M24 8v5"></path>
+            <path d="M24 35v5"></path>
+            <path d="M8 24h5"></path>
+            <path d="M35 24h5"></path>
+            <path d="M13 13l4 4"></path>
+            <path d="M31 31l4 4"></path>
+            <path d="M35 13l-4 4"></path>
+            <path d="M13 35l4-4"></path>
+          </svg>
+        `,
+        question: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M18 18a6 6 0 0 1 12 0c0 6-6 6-6 11"></path>
+            <circle cx="24" cy="34" r="1.8"></circle>
+          </svg>
+        `,
+        envelope: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M11 16h26v16H11z"></path>
+            <path d="M11 17l13 10 13-10"></path>
+          </svg>
+        `,
+        music: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M20 13v18"></path>
+            <path d="M20 13l12-3v17"></path>
+            <circle cx="17" cy="33" r="3"></circle>
+            <circle cx="29" cy="30" r="3"></circle>
+          </svg>
+        `,
+        cat: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M16 18l4-6 4 5 4-5 4 6"></path>
+            <path d="M16 18c-2 3-3 6-3 10a11 11 0 0 0 22 0c0-4-1-7-3-10"></path>
+            <path d="M20 29h8"></path>
+            <path d="M21 24h.01"></path>
+            <path d="M27 24h.01"></path>
+          </svg>
+        `
+      };
+
+      const doodlePatterns = [
+        { regex: /(microscope|cells|सूक्ष्म|خلیوں)/i, art: doodleArt.microscope },
+        { regex: /(star|तारे|ستاروں)/i, art: doodleArt.star },
+        { regex: /(paper plane|कागज का हवाई जहाज|کاغذی جہاز)/i, art: doodleArt.plane },
+        { regex: /(butterfly|तितली|تتلی)/i, art: doodleArt.butterfly },
+        { regex: /(bird|पक्षी|پرندوں)/i, art: doodleArt.bird },
+        { regex: /(earth|planet|पृथ्वी|زمین|سیارے)/i, art: doodleArt.earth },
+        { regex: /(chemistry|रसायन|کیمسٹری)/i, art: doodleArt.flask },
+        { regex: /(lamp|bulb|बल्ब|بلب)/i, art: doodleArt.bulb },
+        { regex: /(battery|बैटरियों|بیٹری)/i, art: doodleArt.battery },
+        { regex: /(ice|बर्फ|برف)/i, art: doodleArt.snowflake },
+        { regex: /(heat|ऊष्मा|गरम|حرارت|گرم)/i, art: doodleArt.flame },
+        { regex: /(water|rain|जल|पानी|پانی|بارش)/i, art: doodleArt.droplet },
+        { regex: /(leaf|पत्ती|پتی|plants|पौधों|پودوں)/i, art: doodleArt.leaf },
+        { regex: /(clock|time|watch|समय|घड़ी|وقت|گھڑی)/i, art: doodleArt.clock },
+        { regex: /(moon|eclipse|चंद्रमा|ग्रहण|چاند|گرہن)/i, art: doodleArt.moon },
+        { regex: /(sun|सूर्य|सूरज|سورج)/i, art: doodleArt.sun },
+        { regex: /(question|ask|प्रश्न|सवाल)/i, art: doodleArt.question },
+        { regex: /(envelope|लिफाफे|لفافے)/i, art: doodleArt.envelope },
+        { regex: /(dance|song|नृत्य|गीत|رقص|گانے)/i, art: doodleArt.music },
+        { regex: /(cat|बिल्ली|بلی)/i, art: doodleArt.cat }
+      ];
+
+      const assetMap = {
+        en: {
+          pdf: "../Codex Projects/Class 7th codex /Science chapter 1 Eng.pdf",
+          audio: "../Codex Projects/Class 7th codex /Why_Turmeric_Turns_Red_and_Planets_Spin.m4a",
+          textbookAudio: "../Codex Projects/Class 7th codex /English Chapter 1 Complete.wav"
+        },
+        hi: {
+          pdf: "../Codex Projects/Class 7th codex /Science chapter 1 Hindi .pdf",
+          audio: "../Codex Projects/Class 7th codex /हल्दी_के_दाग_से_अंतरिक्ष_तक.m4a",
+          textbookAudio: "../Codex Projects/Class 7th codex /Hindi Complete Chapter.wav"
+        },
+        ur: {
+          pdf: "../Codex Projects/Class 7th codex /Science chapter 1 Urdu.pdf",
+          audio: "../Codex Projects/Class 7th codex /ہلدی_کے_داغ_سے_ستاروں_تک.m4a",
+          textbookAudio: "../Urdu complete chapter.mp3"
+        }
+      };
+
+      const readAloudPageAudioMap = {
+        en: [
+          "../Codex Projects/Class 7th codex /English Page 1.mp3",
+          "../Codex Projects/Class 7th codex /English page 2.mp3",
+          "../Codex Projects/Class 7th codex /English page 3.mp3",
+          "../Codex Projects/Class 7th codex /English page 4.mp3",
+          "../Codex Projects/Class 7th codex /English page 5.mp3"
+        ],
+        hi: [
+          "../Codex Projects/Class 7th codex /Hindi page 1.mp3",
+          "../Codex Projects/Class 7th codex /Hindi page 2.mp3",
+          "../Codex Projects/Class 7th codex /Hindi page 3.mp3",
+          "../Codex Projects/Class 7th codex /Hindi page 4.mp3",
+          "../Codex Projects/Class 7th codex /Hindi page 5.mp3"
+        ],
+        ur: [
+          "../Urdu Page 1 Complete.mp3",
+          "../Urdu page 2 complete.mp3",
+          "../Urdu page 3 complete.mp3",
+          "../Urdu page 4 complete.mp3",
+          "../Urdu page 5 complete.mp3"
+        ]
+      };
+
+      const state = {
+        lang: "en",
+        showDashboard: true,
+        currentPage: 0,
+        explanationMode: false,
+        toolTab: "doodle",
+        drawingMode: false,
+        highlightMode: false,
+        penColor: "#1e40af",
+        drawings: {},
+        drawingHistory: {},
+        highlights: {},
+        highlightHistory: {},
+        activeExplanation: null,
+        isDictating: false,
+        utteranceCanceled: false
+      };
+
+      const paragraphsPerPage = 3;
+      const appShellEl = document.querySelector(".app-shell");
+      const pageEl = document.getElementById("page");
+      const paragraphListEl = document.getElementById("paragraph-list");
+      const chapterTitleEl = document.getElementById("chapter-title");
+      const pageCountEl = document.getElementById("page-count");
+      const explainNoteEl = document.getElementById("explain-note");
+      const explainTextEl = document.getElementById("explain-text");
+      const explainBoxEl = document.getElementById("explain-box");
+      const explainSwitchEl = document.getElementById("explain-switch");
+      const doodleTabEl = document.getElementById("doodle-tab");
+      const highlightTabEl = document.getElementById("highlight-tab");
+      const doodlePanelEl = document.getElementById("doodle-panel");
+      const highlightPanelEl = document.getElementById("highlight-panel");
+      const drawSwitchEl = document.getElementById("draw-switch");
+      const highlightSwitchEl = document.getElementById("highlight-switch");
+      const colorRowEl = document.getElementById("color-row");
+      const highlightColorRowEl = document.getElementById("highlight-color-row");
+      const drawingActionsEl = document.getElementById("drawing-actions");
+      const highlightActionsEl = document.getElementById("highlight-actions");
+      const saveDrawingEl = document.getElementById("save-drawing");
+      const rollbackDrawingEl = document.getElementById("rollback-drawing");
+      const resetDrawingEl = document.getElementById("reset-drawing");
+      const saveHighlightEl = document.getElementById("save-highlight");
+      const rollbackHighlightEl = document.getElementById("rollback-highlight");
+      const resetHighlightEl = document.getElementById("reset-highlight");
+      const openVideoEl = document.getElementById("open-video");
+      const openAudioEl = document.getElementById("open-audio");
+      const downloadTextbookAudioEl = document.getElementById("download-textbook-audio");
+      const readAloudPlayEl = document.getElementById("read-aloud-play");
+      const readAloudPauseEl = document.getElementById("read-aloud-pause");
+      const readAloudResumeEl = document.getElementById("read-aloud-resume");
+      const readAloudStopEl = document.getElementById("read-aloud-stop");
+      const mediaModalEl = document.getElementById("media-modal");
+      const mediaBodyEl = document.getElementById("media-body");
+      const mediaTitleEl = document.getElementById("media-title");
+      const mediaTextEl = document.getElementById("media-text");
+      const canvas = document.getElementById("draw-layer");
+      const ctx = canvas.getContext("2d");
+      const readAloudAudio = new Audio();
+      readAloudAudio.preload = "auto";
+
+      let isDrawing = false;
+      let availableVoices = [];
+      let ttsChunks = [];
+      let ttsIndex = 0;
+      let ttsPaused = false;
+      let ttsLoading = false;
+      let ttsAbortController = null;
+      let ttsObjectUrl = null;
+      let ttsProvider = "none";
+      let ttsVoiceName = "none";
+
+      const READ_ALOUD_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+      const READ_ALOUD_OPENAI_MODEL = "gpt-4o-mini-tts";
+      const READ_ALOUD_SAMPLE_RATE = 24000;
+      const READ_ALOUD_VOICE_MAP = {
+        en: "Sulafat",
+        hi: "Vindemiatrix",
+        ur: "Aoede",
+      };
+      const READ_ALOUD_OPENAI_VOICE_MAP = {
+        en: "coral",
+        hi: "coral",
+        ur: "shimmer",
+      };
+
+      function currentData() {
+        return chapterData[state.lang];
+      }
+
+      function totalPages() {
+        return Math.ceil(currentData().content.length / paragraphsPerPage);
+      }
+
+      function pageContent() {
+        const start = state.currentPage * paragraphsPerPage;
+        return currentData().content.slice(start, start + paragraphsPerPage);
+      }
+
+      function currentKey() {
+        return `${state.lang}-${state.currentPage}`;
+      }
+
+      function getDrawingHistory() {
+        return state.drawingHistory[currentKey()] || [];
+      }
+
+      function setDrawingHistory(history) {
+        state.drawingHistory[currentKey()] = history;
+      }
+
+      function getHighlightMap() {
+        return state.highlights[currentKey()] || {};
+      }
+
+      function setHighlightMap(highlights) {
+        state.highlights[currentKey()] = highlights;
+      }
+
+      function getHighlightSegments(blockId) {
+        return getHighlightMap()[blockId] || [];
+      }
+
+      function setHighlightSegments(blockId, segments) {
+        const nextMap = { ...getHighlightMap() };
+        if (segments && segments.length) {
+          nextMap[blockId] = segments;
+        } else {
+          delete nextMap[blockId];
+        }
+        setHighlightMap(nextMap);
+      }
+
+      function getHighlightHistory() {
+        return state.highlightHistory[currentKey()] || [];
+      }
+
+      function setHighlightHistory(history) {
+        state.highlightHistory[currentKey()] = history;
+      }
+
+      function pushHighlightSnapshot(snapshot) {
+        const history = [...getHighlightHistory()];
+        const serialized = JSON.stringify(snapshot || {});
+        if (history.length && JSON.stringify(history[history.length - 1]) === serialized) {
+          return;
+        }
+        history.push(JSON.parse(serialized));
+        setHighlightHistory(history);
+      }
+
+      function syncDrawingSnapshot(snapshot) {
+        const key = currentKey();
+        state.drawings[key] = snapshot || null;
+      }
+
+      function drawSnapshot(snapshot) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!snapshot) return;
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = snapshot;
+      }
+
+      function pushDrawingSnapshot(snapshot) {
+        const key = currentKey();
+        const history = [...getDrawingHistory()];
+        if (snapshot && history[history.length - 1] !== snapshot) {
+          history.push(snapshot);
+        }
+        setDrawingHistory(history);
+        syncDrawingSnapshot(snapshot);
+      }
+
+      function finalizeCurrentStroke() {
+        if (!isDrawing) return;
+        ctx.closePath();
+        isDrawing = false;
+        pushDrawingSnapshot(canvas.toDataURL());
+      }
+
+      function saveCurrentDrawing() {
+        if (isDrawing) finalizeCurrentStroke();
+        const snapshot = canvas.toDataURL();
+        pushDrawingSnapshot(snapshot);
+      }
+
+      function rollbackCurrentDrawing() {
+        if (isDrawing) {
+          ctx.closePath();
+          isDrawing = false;
+        }
+        const history = [...getDrawingHistory()];
+        if (!history.length) return;
+        history.pop();
+        setDrawingHistory(history);
+        const previous = history[history.length - 1] || null;
+        syncDrawingSnapshot(previous);
+        drawSnapshot(previous);
+      }
+
+      function resetCurrentDrawing() {
+        if (isDrawing) {
+          ctx.closePath();
+          isDrawing = false;
+        }
+        setDrawingHistory([]);
+        syncDrawingSnapshot(null);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const normalized = String(hex || "").replace("#", "").trim();
+        const expanded = normalized.length === 3
+          ? normalized.split("").map((char) => char + char).join("")
+          : normalized;
+        if (expanded.length !== 6) {
+          return `rgba(251, 191, 36, ${alpha})`;
+        }
+        const red = parseInt(expanded.slice(0, 2), 16);
+        const green = parseInt(expanded.slice(2, 4), 16);
+        const blue = parseInt(expanded.slice(4, 6), 16);
+        return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+      }
+
+      function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, (char) => {
+          switch (char) {
+            case "&":
+              return "&amp;";
+            case "<":
+              return "&lt;";
+            case ">":
+              return "&gt;";
+            case '"':
+              return "&quot;";
+            case "'":
+              return "&#39;";
+            default:
+              return char;
+          }
+        });
+      }
+
+      function renderHighlightedText(text, segments) {
+        if (!segments.length) {
+          return escapeHtml(text);
+        }
+
+        const ordered = [...segments]
+          .map((segment) => ({
+            start: Math.max(0, Math.min(text.length, segment.start)),
+            end: Math.max(0, Math.min(text.length, segment.end)),
+            color: segment.color || state.penColor,
+          }))
+          .filter((segment) => segment.end > segment.start)
+          .sort((a, b) => a.start - b.start || a.end - b.end);
+
+        let html = "";
+        let cursor = 0;
+
+        ordered.forEach((segment) => {
+          if (segment.start > cursor) {
+            html += escapeHtml(text.slice(cursor, segment.start));
+          }
+          const highlightColor = hexToRgba(segment.color, 0.28);
+          const highlightGlow = hexToRgba(segment.color, 0.18);
+          html += `<span class="highlight-mark" style="background:${highlightColor}; box-shadow: inset 0 -0.55em 0 ${highlightGlow};">${escapeHtml(text.slice(segment.start, segment.end))}</span>`;
+          cursor = Math.max(cursor, segment.end);
+        });
+
+        if (cursor < text.length) {
+          html += escapeHtml(text.slice(cursor));
+        }
+
+        return html;
+      }
+
+      function getTextOffsetWithinNode(rootEl, targetNode, targetOffset) {
+        const range = document.createRange();
+        range.selectNodeContents(rootEl);
+        try {
+          range.setEnd(targetNode, targetOffset);
+        } catch (error) {
+          return 0;
+        }
+        return range.toString().length;
+      }
+
+      function getSelectionOffsets(paragraphEl, range) {
+        const start = getTextOffsetWithinNode(paragraphEl, range.startContainer, range.startOffset);
+        const end = getTextOffsetWithinNode(paragraphEl, range.endContainer, range.endOffset);
+        return start <= end ? { start, end } : { start: end, end: start };
+      }
+
+      function applyParagraphHighlight(blockId, start, end, color) {
+        const nextMap = JSON.parse(JSON.stringify(getHighlightMap()));
+        const nextSegments = [...(nextMap[blockId] || [])];
+        const normalizedColor = color || state.penColor;
+        const exactIndex = nextSegments.findIndex(
+          (segment) =>
+            segment.start === start &&
+            segment.end === end &&
+            String(segment.color || "").toLowerCase() === normalizedColor.toLowerCase()
+        );
+
+        if (exactIndex >= 0) {
+          nextSegments.splice(exactIndex, 1);
+        } else {
+          const filteredSegments = nextSegments.filter(
+            (segment) => segment.end <= start || segment.start >= end
+          );
+          filteredSegments.push({ start, end, color: normalizedColor });
+          filteredSegments.sort((a, b) => a.start - b.start || a.end - b.end);
+          nextMap[blockId] = filteredSegments;
+          setHighlightMap(nextMap);
+          return nextMap;
+        }
+
+        if (nextSegments.length) {
+          nextMap[blockId] = nextSegments;
+        } else {
+          delete nextMap[blockId];
+        }
+        setHighlightMap(nextMap);
+        return nextMap;
+      }
+
+      function handleHighlightSelection(block, paragraphEl) {
+        window.requestAnimationFrame(() => {
+          if (!state.highlightMode || state.drawingMode) return;
+          const selection = window.getSelection();
+          if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
+          const range = selection.getRangeAt(0);
+          if (!paragraphEl.contains(range.startContainer) || !paragraphEl.contains(range.endContainer)) {
+            return;
+          }
+
+          const { start, end } = getSelectionOffsets(paragraphEl, range);
+          if (end <= start) return;
+
+          const updatedMap = applyParagraphHighlight(block.id, start, end, state.penColor);
+          pushHighlightSnapshot(updatedMap);
+          selection.removeAllRanges();
+          render();
+        });
+      }
+
+      function saveCurrentHighlight() {
+        pushHighlightSnapshot(getHighlightMap());
+      }
+
+      function rollbackCurrentHighlight() {
+        const history = [...getHighlightHistory()];
+        if (!history.length) return;
+        history.pop();
+        setHighlightHistory(history);
+        const previous = history[history.length - 1] || {};
+        setHighlightMap(JSON.parse(JSON.stringify(previous)));
+      }
+
+      function resetCurrentHighlight() {
+        setHighlightHistory([]);
+        setHighlightMap({});
+      }
+
+      function getCurrentReadAloudPageAudio() {
+        const pageAudioList = readAloudPageAudioMap[state.lang];
+        if (!pageAudioList) return "";
+        return pageAudioList[state.currentPage] || "";
+      }
+
+      function getCurrentTextbookAudio() {
+        return assetMap[state.lang]?.textbookAudio || "";
+      }
+
+      function hasCurrentTextbookAudio() {
+        return Boolean(getCurrentTextbookAudio());
+      }
+
+      function getAudioFileExtension(audioPath) {
+        if (!audioPath) return "wav";
+        const cleanPath = audioPath.split("?")[0].split("#")[0];
+        const lastDotIndex = cleanPath.lastIndexOf(".");
+        if (lastDotIndex === -1) return "wav";
+        return cleanPath.slice(lastDotIndex + 1).toLowerCase() || "wav";
+      }
+
+      function buildTextbookAudioDownloadName() {
+        const languageLabel =
+          state.lang === "hi" ? "Hindi" : state.lang === "ur" ? "Urdu" : "English";
+        const extension = getAudioFileExtension(getCurrentTextbookAudio());
+        return `NCERT-Grade-7-Science-Chapter-1-Textbook-Audio-${languageLabel}.${extension}`;
+      }
+
+      function getChapterMediaLabels() {
+        if (state.lang === "hi") {
+          return {
+            chapterPdf: "Open Hindi Chapter PDF",
+            textbookAudio: "Download Hindi Textbook Audio",
+            overview: "Voice Overview",
+          };
+        }
+
+        if (state.lang === "ur") {
+          return {
+            chapterPdf: "Open Urdu Chapter PDF",
+            textbookAudio: "Download Urdu Textbook Audio",
+            overview: "Voice Overview",
+          };
+        }
+
+        return {
+          chapterPdf: "Open English Chapter PDF",
+          textbookAudio: "Download English Textbook Audio",
+          overview: "Voice Overview",
+        };
+      }
+
+      function renderDashboardMessage() {
+        const dashboardWrap = document.createElement("div");
+        dashboardWrap.className = "dashboard-message";
+
+        [
+          { lang: "hi", label: "हिंदी", text: chapterData.hi.preface },
+          { lang: "ur", label: "اردو", text: chapterData.ur.preface },
+          { lang: "en", label: "English", text: chapterData.en.preface }
+        ].forEach((entry) => {
+          const card = document.createElement("section");
+          card.className = `dashboard-message-card ${entry.lang}`;
+          card.dir = entry.lang === "ur" ? "rtl" : "ltr";
+
+          const title = document.createElement("h3");
+          title.textContent = entry.label;
+
+          const copy = document.createElement("p");
+          copy.textContent = entry.text;
+
+          card.appendChild(title);
+          card.appendChild(copy);
+          dashboardWrap.appendChild(card);
+        });
+
+        paragraphListEl.appendChild(dashboardWrap);
+      }
+
+      function downloadCurrentTextbookAudio() {
+        const textbookAudio = getCurrentTextbookAudio();
+        if (!textbookAudio) return;
+
+        const downloadLink = document.createElement("a");
+        downloadLink.href = encodeURI(textbookAudio);
+        downloadLink.download = buildTextbookAudioDownloadName();
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+      }
+
+      function resizeCanvas() {
+        const rect = appShellEl.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        canvas.style.width = rect.width + "px";
+        canvas.style.height = rect.height + "px";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 3;
+        restoreDrawing();
+      }
+
+      function restoreDrawing() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const dataUrl = state.drawings[currentKey()];
+        if (!dataUrl) return;
+        if (!getDrawingHistory().length) {
+          setDrawingHistory([dataUrl]);
+        }
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = dataUrl;
+      }
+
+      function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        if (event.touches && event.touches[0]) {
+          return {
+            x: event.touches[0].clientX - rect.left,
+            y: event.touches[0].clientY - rect.top
+          };
+        }
+        return {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top
+        };
+      }
+
+      function syncReadAloudControls() {
+        readAloudPlayEl.disabled = state.isDictating || ttsLoading;
+        readAloudPauseEl.disabled = !state.isDictating || ttsPaused || ttsLoading;
+        readAloudResumeEl.disabled = !ttsPaused;
+        readAloudStopEl.disabled = (!state.isDictating && !ttsPaused && !ttsLoading);
+      }
+
+      function collectCurrentPageText() {
+        return pageContent()
+          .map((block) => block.text)
+          .join("\n")
+          .trim();
+      }
+
+      function detectScriptLanguage(text) {
+        if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text)) return "ur";
+        if (/[\u0900-\u097F]/.test(text)) return "hi";
+        return "en";
+      }
+
+      function buildReadAloudChunks(text) {
+        return text
+          .split(/\n+/)
+          .flatMap((paragraph) =>
+            paragraph
+              .split(/(?<=[.!?।؟])\s+/)
+              .map((chunk) => chunk.trim())
+              .filter(Boolean)
+          );
+      }
+
+      function refreshVoices() {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      function logReadAloud(message, details = {}) {
+        console.info("[ReadAloud]", message, details);
+      }
+
+      function getReadAloudConfig() {
+        return window.READ_ALOUD_CONFIG || window.__READ_ALOUD_CONFIG__ || {};
+      }
+
+      function getGeminiApiKey() {
+        const config = getReadAloudConfig();
+        return (
+          config.geminiApiKey ||
+          window.GEMINI_API_KEY ||
+          ""
+        );
+      }
+
+      function getOpenAIApiKey() {
+        const config = getReadAloudConfig();
+        return (
+          config.openaiApiKey ||
+          window.OPENAI_API_KEY ||
+          ""
+        );
+      }
+
+      function pcmBase64ToWavBlob(base64Data, sampleRate = READ_ALOUD_SAMPLE_RATE) {
+        const binaryString = atob(base64Data);
+        const pcmLength = binaryString.length;
+        const wavBuffer = new ArrayBuffer(44 + pcmLength);
+        const view = new DataView(wavBuffer);
+        const writeString = (offset, value) => {
+          for (let i = 0; i < value.length; i++) {
+            view.setUint8(offset + i, value.charCodeAt(i));
+          }
+        };
+
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + pcmLength, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeString(36, "data");
+        view.setUint32(40, pcmLength, true);
+
+        for (let i = 0; i < pcmLength; i++) {
+          view.setUint8(44 + i, binaryString.charCodeAt(i));
+        }
+
+        return new Blob([wavBuffer], { type: "audio/wav" });
+      }
+
+      function buildReadAloudInstructions(detectedLang) {
+        const languageLabel =
+          detectedLang === "hi" ? "Hindi" : detectedLang === "ur" ? "Urdu" : "English";
+
+        return `Use a warm, calm female teacher voice. Read the ${languageLabel} text exactly as written, with clear pacing for middle-school students. Do not add or remove words. Keep the delivery natural, gentle, and slightly expressive.`;
+      }
+
+      function resolveReadAloudProviders(detectedLang) {
+        const hasGemini = Boolean(getGeminiApiKey());
+        const hasOpenAI = Boolean(getOpenAIApiKey());
+
+        if (detectedLang === "ur") {
+          return hasOpenAI ? ["openai-tts"] : [];
+        }
+
+        if (hasGemini) return hasOpenAI ? ["gemini-tts", "openai-tts"] : ["gemini-tts"];
+        if (hasOpenAI) return ["openai-tts", "gemini-tts"];
+        return [];
+      }
+
+      async function generateGeminiReadAloudAudio(text, detectedLang) {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          throw new Error("Missing GEMINI_API_KEY for neural Read Aloud.");
+        }
+
+        ttsAbortController = new AbortController();
+        const voiceName = READ_ALOUD_VOICE_MAP[detectedLang] || READ_ALOUD_VOICE_MAP.en;
+        ttsProvider = "gemini-tts";
+        ttsVoiceName = voiceName;
+
+        logReadAloud("Generating neural TTS audio", {
+          detectedLanguage: detectedLang,
+          provider: ttsProvider,
+          voiceName: ttsVoiceName,
+          fallbackUsed: false,
+        });
+
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${READ_ALOUD_TTS_MODEL}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            signal: ttsAbortController.signal,
+            body: JSON.stringify({
+              model: READ_ALOUD_TTS_MODEL,
+              contents: [
+                {
+                  parts: [{ text }],
+                },
+              ],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName,
+                    },
+                  },
+                },
+              },
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Gemini TTS failed: ${response.status} ${errorText}`);
+        }
+
+        const payload = await response.json();
+        const audioBase64 =
+          payload?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data || "";
+
+        if (!audioBase64) {
+          throw new Error("Gemini TTS returned no audio data.");
+        }
+
+        return {
+          blob: pcmBase64ToWavBlob(audioBase64),
+          voiceName,
+        };
+      }
+
+      async function generateOpenAIReadAloudAudio(text, detectedLang) {
+        const apiKey = getOpenAIApiKey();
+        if (!apiKey) {
+          throw new Error("Missing OPENAI_API_KEY for neural Read Aloud.");
+        }
+
+        ttsAbortController = new AbortController();
+        const voiceName = READ_ALOUD_OPENAI_VOICE_MAP[detectedLang] || READ_ALOUD_OPENAI_VOICE_MAP.en;
+        ttsProvider = "openai-tts";
+        ttsVoiceName = voiceName;
+
+        logReadAloud("Generating neural TTS audio", {
+          detectedLanguage: detectedLang,
+          provider: ttsProvider,
+          voiceName: ttsVoiceName,
+          fallbackUsed: false,
+        });
+
+        const response = await fetch("https://api.openai.com/v1/audio/speech", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`,
+          },
+          signal: ttsAbortController.signal,
+          body: JSON.stringify({
+            model: READ_ALOUD_OPENAI_MODEL,
+            voice: voiceName,
+            input: text,
+            instructions: buildReadAloudInstructions(detectedLang),
+            response_format: "wav",
+            speed: 0.92,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`OpenAI TTS failed: ${response.status} ${errorText}`);
+        }
+
+        const audioBuffer = await response.arrayBuffer();
+        if (!audioBuffer.byteLength) {
+          throw new Error("OpenAI TTS returned no audio data.");
+        }
+
+        return {
+          blob: new Blob([audioBuffer], { type: "audio/wav" }),
+          voiceName,
+        };
+      }
+
+      async function generateProviderReadAloudAudio(text, detectedLang) {
+        const providerSequence = resolveReadAloudProviders(detectedLang);
+        let lastError = null;
+
+        logReadAloud("Resolved Read Aloud provider sequence", {
+          detectedLanguage: detectedLang,
+          providerSequence,
+          fallbackUsed: false,
+        });
+
+        if (!providerSequence.length) {
+          throw new Error("No secure neural Read Aloud provider configured.");
+        }
+
+        for (const provider of providerSequence) {
+          try {
+            if (provider === "openai-tts") {
+              return await generateOpenAIReadAloudAudio(text, detectedLang);
+            }
+            if (provider === "gemini-tts") {
+              return await generateGeminiReadAloudAudio(text, detectedLang);
+            }
+          } catch (error) {
+            lastError = error;
+            console.error("[ReadAloud] Provider attempt failed", {
+              detectedLanguage: detectedLang,
+              provider,
+              voiceName: ttsVoiceName,
+              fallbackUsed: false,
+              error,
+            });
+          }
+        }
+
+        throw lastError || new Error("No neural Read Aloud provider succeeded.");
+      }
+
+      function chooseBestVoice(lang, sourceText) {
+        const voicePools = {
+          en: {
+            preferredLangs: ["en-us", "en-gb", "en-au", "en-in", "en"],
+            fallbackLangs: ["en"],
+            femaleHints: ["samantha", "ava", "allison", "victoria", "karen", "susan", "zira", "jenny", "aria", "emma", "moira", "tessa", "female"],
+          },
+          hi: {
+            preferredLangs: ["hi-in", "hi"],
+            fallbackLangs: ["hi", "en-in", "en"],
+            femaleHints: ["lekha", "swara", "kalpana", "hindi", "google हिन्दी", "google hindi", "female"],
+          },
+          ur: {
+            preferredLangs: ["ur-pk", "ur-in", "ur"],
+            fallbackLangs: ["ur", "ar-xa", "ar-sa", "ar", "fa-ir", "fa", "hi-in"],
+            femaleHints: ["urdu", "female", "zehra", "sana", "hoda", "google"],
+          },
+        };
+
+        const config = voicePools[lang];
+        if (!availableVoices.length) return null;
+
+        const scoreVoice = (voice) => {
+          const name = voice.name.toLowerCase();
+          const voiceLang = voice.lang.toLowerCase();
+          let score = 0;
+
+          const exactPreferredIndex = config.preferredLangs.findIndex((code) => voiceLang === code);
+          const prefixPreferredIndex = config.preferredLangs.findIndex((code) => voiceLang.startsWith(code));
+          const exactFallbackIndex = config.fallbackLangs.findIndex((code) => voiceLang === code);
+          const prefixFallbackIndex = config.fallbackLangs.findIndex((code) => voiceLang.startsWith(code));
+
+          if (exactPreferredIndex >= 0) score += 220 - exactPreferredIndex * 4;
+          else if (prefixPreferredIndex >= 0) score += 190 - prefixPreferredIndex * 4;
+          else if (exactFallbackIndex >= 0) score += 130 - exactFallbackIndex * 3;
+          else if (prefixFallbackIndex >= 0) score += 90 - prefixFallbackIndex * 3;
+
+          if (config.femaleHints.some((hint) => name.includes(hint))) score += 55;
+          if (name.includes("female")) score += 35;
+          if (name.includes("neural") || name.includes("natural") || name.includes("enhanced") || name.includes("premium") || name.includes("high quality")) score += 45;
+          if (name.includes("siri") || name.includes("google") || name.includes("microsoft")) score += 16;
+          if (voice.localService) score += 18;
+          if (voice.default) score += 8;
+          if (lang === "ur" && /[\u0600-\u06FF]/.test(sourceText) && voiceLang.startsWith("ur")) score += 60;
+          if (lang === "hi" && /[\u0900-\u097F]/.test(sourceText) && voiceLang.startsWith("hi")) score += 60;
+          if (lang === "en" && /^[\u0000-\u024F\s\d.,!?'"():;\-]+$/.test(sourceText)) score += 20;
+          if (name.includes("compact") || name.includes("embedded")) score -= 15;
+
+          return score;
+        };
+
+        return [...availableVoices]
+          .sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
+      }
+
+      function stopSpeech() {
+        window.speechSynthesis.cancel();
+        if (ttsAbortController) {
+          ttsAbortController.abort();
+          ttsAbortController = null;
+        }
+        readAloudAudio.pause();
+        readAloudAudio.currentTime = 0;
+        if (ttsObjectUrl) {
+          URL.revokeObjectURL(ttsObjectUrl);
+          ttsObjectUrl = null;
+        }
+        state.isDictating = false;
+        state.utteranceCanceled = true;
+        ttsPaused = false;
+        ttsLoading = false;
+        ttsChunks = [];
+        ttsIndex = 0;
+        ttsProvider = "none";
+        ttsVoiceName = "none";
+        syncReadAloudControls();
+      }
+
+      function speakNextParagraph() {
+        if (state.utteranceCanceled || ttsIndex >= ttsChunks.length) {
+          stopSpeech();
+          return;
+        }
+
+        const currentPageText = collectCurrentPageText();
+        const detectedLang = detectScriptLanguage(currentPageText);
+        const utterance = new SpeechSynthesisUtterance(ttsChunks[ttsIndex]);
+        utterance.rate = 0.84;
+        utterance.pitch = 1.0;
+        utterance.volume = 1;
+        utterance.lang = detectedLang === "hi" ? "hi-IN" : detectedLang === "ur" ? "ur-PK" : "en-US";
+
+        const bestVoice = chooseBestVoice(detectedLang, currentPageText);
+        if (bestVoice) {
+          utterance.voice = bestVoice;
+          utterance.lang = bestVoice.lang;
+        }
+
+        ttsProvider = "speechSynthesis-fallback";
+        ttsVoiceName = bestVoice?.name || "default-browser-voice";
+        logReadAloud("Using emergency browser fallback", {
+          detectedLanguage: detectedLang,
+          provider: ttsProvider,
+          voiceName: ttsVoiceName,
+          fallbackUsed: true,
+        });
+
+        utterance.onend = () => {
+          if (state.utteranceCanceled) return;
+          ttsIndex += 1;
+          speakNextParagraph();
+        };
+
+          utterance.onerror = (event) => {
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+              stopSpeech();
+            }
+          };
+
+        window.setTimeout(() => {
+          if (!state.utteranceCanceled) {
+            window.speechSynthesis.speak(utterance);
+          }
+        }, 90);
+      }
+
+      function render() {
+        const data = currentData();
+        const pages = totalPages();
+        const blocks = state.showDashboard ? [] : pageContent();
+        const continuationLabelMap = {
+          en: "Continued...",
+          hi: "आगे...",
+          ur: "جاری..."
+        };
+        const continuationLabel = continuationLabelMap[state.lang] || continuationLabelMap.en;
+
+        chapterTitleEl.textContent =
+          state.showDashboard
+            ? ""
+            : state.currentPage === 0
+              ? data.title
+              : `${data.title} (${continuationLabel})`;
+        pageCountEl.textContent = state.showDashboard ? "" : `${state.currentPage + 1} / ${pages}`;
+        pageEl.dir = data.direction;
+        paragraphListEl.innerHTML = "";
+
+        if (state.showDashboard) {
+          renderDashboardMessage();
+        }
+
+        blocks.forEach((block, blockIndex) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "paragraph-block";
+
+          let paragraphText = escapeHtml(block.text || "");
+          let renderedDoodles = false;
+
+          try {
+            doodlePatterns
+              .filter((pattern) => pattern.regex.test(block.text || ""))
+              .forEach((pattern, doodleIndex) => {
+                const doodle = document.createElement("div");
+                const rightSide = (blockIndex + doodleIndex) % 2 === 0;
+                doodle.className =
+                  "auto-doodle " +
+                  (rightSide
+                    ? data.direction === "rtl" ? "left" : "right"
+                    : data.direction === "rtl" ? "right" : "left");
+                doodle.style.top = `${doodleIndex * 34}px`;
+                doodle.innerHTML = pattern.art || "";
+                wrapper.appendChild(doodle);
+                renderedDoodles = true;
+              });
+
+            const highlightSegments = getHighlightSegments(block.id);
+            paragraphText = renderHighlightedText(block.text || "", highlightSegments);
+          } catch (error) {
+            console.error("[Render] Paragraph block fallback", {
+              blockId: block.id,
+              error,
+            });
+            paragraphText = escapeHtml(block.text || "");
+          }
+
+          const p = document.createElement("p");
+          p.className = "paragraph-text notes-font";
+          if (state.explanationMode && !state.drawingMode) {
+            p.classList.add("explainable");
+          }
+          if (state.activeExplanation && state.activeExplanation.id === block.id) {
+            p.classList.add("active");
+          }
+          p.innerHTML = paragraphText;
+          p.setAttribute("data-block-id", block.id);
+          p.addEventListener("mouseup", () => {
+            if (state.highlightMode && !state.drawingMode) {
+              handleHighlightSelection(block, p);
+            }
+          });
+          p.addEventListener("touchend", () => {
+            if (state.highlightMode && !state.drawingMode) {
+              handleHighlightSelection(block, p);
+            }
+          }, { passive: true });
+          p.addEventListener("click", () => {
+            if (state.highlightMode && !state.drawingMode) {
+              return;
+            }
+            if (state.explanationMode && !state.drawingMode) {
+              state.activeExplanation = block;
+              explainTextEl.textContent = block.explanation;
+              explainNoteEl.classList.add("open");
+              render();
+            }
+          });
+          wrapper.appendChild(p);
+          paragraphListEl.appendChild(wrapper);
+        });
+
+        document.getElementById("page-nav").hidden = state.showDashboard;
+        document.getElementById("prev-btn").disabled =
+          state.showDashboard
+            ? true
+            : data.direction === "rtl" ? state.currentPage === pages - 1 : state.currentPage === 0;
+        document.getElementById("next-btn").disabled =
+          state.showDashboard
+            ? true
+            : data.direction === "rtl" ? state.currentPage === 0 : state.currentPage === pages - 1;
+
+        document.querySelectorAll(".lang-switcher button").forEach((button) => {
+          button.className = "";
+        });
+        if (!state.showDashboard) {
+          document.getElementById("lang-" + state.lang).className =
+            "active active-" + state.lang;
+        }
+
+        doodleTabEl.classList.toggle("active", state.toolTab === "doodle");
+        highlightTabEl.classList.toggle("active", state.toolTab === "highlight");
+        doodlePanelEl.hidden = state.toolTab !== "doodle";
+        highlightPanelEl.hidden = state.toolTab !== "highlight";
+        document.querySelectorAll(".color-swatch").forEach((button) => {
+          const matches =
+            button.dataset.color === state.penColor ||
+            button.dataset.highlightColor === state.penColor;
+          button.classList.toggle("active", matches);
+        });
+
+        const chapterMediaLabels = getChapterMediaLabels();
+        openVideoEl.textContent = chapterMediaLabels.chapterPdf;
+        downloadTextbookAudioEl.textContent = chapterMediaLabels.textbookAudio;
+        openAudioEl.textContent = chapterMediaLabels.overview;
+        openVideoEl.disabled = state.showDashboard;
+        downloadTextbookAudioEl.disabled = state.showDashboard || !hasCurrentTextbookAudio();
+        openAudioEl.disabled = state.showDashboard;
+
+        explainBoxEl.classList.toggle("active", state.explanationMode);
+        explainSwitchEl.classList.toggle("on", state.explanationMode);
+        drawSwitchEl.classList.toggle("on", state.drawingMode && state.toolTab === "doodle");
+        highlightSwitchEl.classList.toggle("on", state.highlightMode && state.toolTab === "highlight");
+        colorRowEl.hidden = !(state.drawingMode && state.toolTab === "doodle");
+        highlightColorRowEl.hidden = !(state.highlightMode && state.toolTab === "highlight");
+        drawingActionsEl.hidden = !state.drawingMode;
+        highlightActionsEl.hidden = !state.highlightMode;
+        canvas.style.pointerEvents = state.drawingMode ? "auto" : "none";
+        document.body.style.cursor = state.drawingMode
+          ? "crosshair"
+          : state.highlightMode
+            ? "pointer"
+            : "default";
+        document.body.classList.toggle("drawing-active", state.drawingMode);
+        document.body.classList.toggle("highlight-active", state.highlightMode);
+        const drawingRollbackAvailable = getDrawingHistory().length > 0 || Boolean(state.drawings[currentKey()]);
+        const highlightRollbackAvailable = getHighlightHistory().length > 0 || Object.keys(getHighlightMap()).length > 0;
+        rollbackDrawingEl.disabled = state.drawingMode
+          ? !drawingRollbackAvailable
+          : state.highlightMode
+            ? !highlightRollbackAvailable
+            : true;
+        saveDrawingEl.disabled = !state.drawingMode;
+        resetDrawingEl.disabled = !state.drawingMode;
+        saveHighlightEl.disabled = !state.highlightMode;
+        resetHighlightEl.disabled = !state.highlightMode;
+        if (!state.activeExplanation) {
+          explainNoteEl.classList.remove("open");
+        }
+        syncReadAloudControls();
+        restoreDrawing();
+      }
+
+      Array.from({ length: 24 }).forEach(() => {
+        const loop = document.createElement("div");
+        loop.className = "spiral";
+        document.querySelector(".spirals").appendChild(loop);
+      });
+
+      refreshVoices();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      readAloudAudio.addEventListener("ended", () => {
+        stopSpeech();
+      });
+
+      readAloudAudio.addEventListener("pause", () => {
+        if (state.isDictating && !readAloudAudio.ended && readAloudAudio.currentTime > 0) {
+          ttsPaused = true;
+          syncReadAloudControls();
+        }
+      });
+
+      readAloudAudio.addEventListener("play", () => {
+        state.isDictating = true;
+        ttsPaused = false;
+        ttsLoading = false;
+        syncReadAloudControls();
+      });
+
+      ["en", "hi", "ur"].forEach((lang) => {
+        document.getElementById("lang-" + lang).addEventListener("click", () => {
+          if (isDrawing) {
+            finalizeCurrentStroke();
+          }
+          state.lang = lang;
+          state.showDashboard = false;
+          state.currentPage = 0;
+          state.activeExplanation = null;
+          stopSpeech();
+          render();
+        });
+      });
+
+      explainBoxEl.addEventListener("click", () => {
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        state.explanationMode = !state.explanationMode;
+        if (state.explanationMode) {
+          state.drawingMode = false;
+          state.highlightMode = false;
+        }
+        state.activeExplanation = null;
+        render();
+      });
+
+      doodleTabEl.addEventListener("click", () => {
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        state.drawingMode = false;
+        state.highlightMode = false;
+        state.toolTab = "doodle";
+        render();
+      });
+
+      highlightTabEl.addEventListener("click", () => {
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        state.drawingMode = false;
+        state.highlightMode = false;
+        state.toolTab = "highlight";
+        render();
+      });
+
+      drawSwitchEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        state.toolTab = "doodle";
+        state.drawingMode = !state.drawingMode;
+        if (state.drawingMode) {
+          state.explanationMode = false;
+          state.highlightMode = false;
+          state.activeExplanation = null;
+        }
+        render();
+      });
+
+      highlightSwitchEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        state.toolTab = "highlight";
+        state.highlightMode = !state.highlightMode;
+        if (state.highlightMode) {
+          state.explanationMode = false;
+          state.drawingMode = false;
+          state.activeExplanation = null;
+        }
+        render();
+      });
+
+      document.querySelectorAll(".color-swatch").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          state.penColor = button.dataset.color || button.dataset.highlightColor || state.penColor;
+          document.querySelectorAll(".color-swatch").forEach((node) => node.classList.remove("active"));
+          button.classList.add("active");
+        });
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (isDrawing && state.drawingMode) {
+          finalizeCurrentStroke();
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (isDrawing && state.drawingMode) {
+          finalizeCurrentStroke();
+        }
+      });
+
+      window.addEventListener("touchend", () => {
+        if (isDrawing && state.drawingMode) {
+          finalizeCurrentStroke();
+        }
+      }, { passive: true });
+
+      saveDrawingEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        saveCurrentDrawing();
+        render();
+      });
+
+      rollbackDrawingEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        rollbackCurrentDrawing();
+        render();
+      });
+
+      resetDrawingEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        resetCurrentDrawing();
+        render();
+      });
+
+      saveHighlightEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        saveCurrentHighlight();
+        render();
+      });
+
+      rollbackHighlightEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        rollbackCurrentHighlight();
+        render();
+      });
+
+      resetHighlightEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        resetCurrentHighlight();
+        render();
+      });
+
+      canvas.addEventListener("mousedown", (event) => {
+        if (!state.drawingMode) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        ctx.strokeStyle = state.penColor;
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+        isDrawing = true;
+      });
+
+      canvas.addEventListener("mousemove", (event) => {
+        if (!isDrawing || !state.drawingMode) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        ctx.lineTo(point.x, point.y);
+        ctx.stroke();
+      });
+
+      canvas.addEventListener("mouseup", () => {
+        if (!isDrawing) return;
+        finalizeCurrentStroke();
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        if (!isDrawing) return;
+        finalizeCurrentStroke();
+      });
+
+      canvas.addEventListener("touchstart", (event) => {
+        if (!state.drawingMode) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        ctx.strokeStyle = state.penColor;
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+        isDrawing = true;
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (event) => {
+        if (!isDrawing || !state.drawingMode) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        ctx.lineTo(point.x, point.y);
+        ctx.stroke();
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", () => {
+        if (!isDrawing) return;
+        finalizeCurrentStroke();
+      });
+
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (state.showDashboard) return;
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        if (currentData().direction === "rtl") {
+          if (state.currentPage < totalPages() - 1) state.currentPage += 1;
+        } else if (state.currentPage > 0) {
+          state.currentPage -= 1;
+        }
+        state.activeExplanation = null;
+        stopSpeech();
+        render();
+      });
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        if (state.showDashboard) return;
+        if (isDrawing) {
+          finalizeCurrentStroke();
+        }
+        if (currentData().direction === "rtl") {
+          if (state.currentPage > 0) state.currentPage -= 1;
+        } else if (state.currentPage < totalPages() - 1) {
+          state.currentPage += 1;
+        }
+        state.activeExplanation = null;
+        stopSpeech();
+        render();
+      });
+
+      readAloudPlayEl.addEventListener("click", async () => {
+        stopSpeech();
+        const currentPageText = collectCurrentPageText();
+        if (!currentPageText) return;
+        const currentPageAudio = getCurrentReadAloudPageAudio();
+        if (currentPageAudio) {
+          ttsLoading = false;
+          state.isDictating = false;
+          state.utteranceCanceled = false;
+          ttsPaused = false;
+          ttsIndex = 0;
+          ttsProvider = "page-audio";
+          ttsVoiceName = `page-${state.currentPage + 1}-recording`;
+          syncReadAloudControls();
+          logReadAloud("Using page recording for Read Aloud", {
+            detectedLanguage: state.lang,
+            provider: ttsProvider,
+            voiceName: ttsVoiceName,
+            fallbackUsed: false,
+            page: state.currentPage + 1,
+            audioSrc: currentPageAudio,
+          });
+          readAloudAudio.src = encodeURI(currentPageAudio);
+          await readAloudAudio.play();
+          return;
+        }
+
+        const detectedLang = detectScriptLanguage(currentPageText);
+        const providerSequence = resolveReadAloudProviders(detectedLang);
+        ttsLoading = true;
+        state.isDictating = false;
+        state.utteranceCanceled = false;
+        ttsPaused = false;
+        ttsIndex = 0;
+        syncReadAloudControls();
+        logReadAloud("Read Aloud requested", {
+          detectedLanguage: detectedLang,
+          provider: providerSequence[0] || "unresolved",
+          voiceName:
+            (providerSequence[0] === "openai-tts"
+              ? READ_ALOUD_OPENAI_VOICE_MAP[detectedLang]
+              : READ_ALOUD_VOICE_MAP[detectedLang]) || "pending",
+          providerSequence,
+          fallbackUsed: false,
+        });
+
+        try {
+          const { blob, voiceName } = await generateProviderReadAloudAudio(currentPageText, detectedLang);
+          if (state.utteranceCanceled) return;
+          ttsVoiceName = voiceName;
+          ttsObjectUrl = URL.createObjectURL(blob);
+          readAloudAudio.src = ttsObjectUrl;
+          await readAloudAudio.play();
+        } catch (error) {
+          console.error("[ReadAloud] Neural TTS failed", error);
+          const fallbackLang = detectScriptLanguage(currentPageText);
+          logReadAloud("Neural TTS unavailable; falling back", {
+            detectedLanguage: fallbackLang,
+            provider: "speechSynthesis-fallback",
+            voiceName: "pending-browser-selection",
+            fallbackUsed: true,
+          });
+          ttsLoading = false;
+          ttsChunks = buildReadAloudChunks(currentPageText);
+          if (!ttsChunks.length) {
+            stopSpeech();
+            return;
+          }
+          state.isDictating = true;
+          speakNextParagraph();
+        }
+      });
+
+      readAloudPauseEl.addEventListener("click", () => {
+        if (ttsLoading || !state.isDictating || ttsPaused) return;
+        if (ttsProvider === "gemini-tts" || ttsProvider === "openai-tts" || ttsProvider === "page-audio") {
+          readAloudAudio.pause();
+        } else {
+          window.speechSynthesis.pause();
+        }
+        ttsPaused = true;
+        syncReadAloudControls();
+      });
+
+      readAloudResumeEl.addEventListener("click", () => {
+        if (!ttsPaused) return;
+        if (ttsProvider === "gemini-tts" || ttsProvider === "openai-tts" || ttsProvider === "page-audio") {
+          readAloudAudio.play();
+        } else {
+          window.speechSynthesis.resume();
+        }
+        ttsPaused = false;
+        syncReadAloudControls();
+      });
+
+      readAloudStopEl.addEventListener("click", () => {
+        stopSpeech();
+      });
+
+      function openMedia(type) {
+        const assets = assetMap[state.lang];
+        mediaTitleEl.textContent = type === "video" ? "Chapter PDF" : "Voice Overview";
+        mediaModalEl.classList.add("open");
+        if (type === "video") {
+          mediaBodyEl.innerHTML = `
+            <iframe
+              src="${encodeURI(assets.pdf)}"
+              title="Chapter PDF"
+              style="width:100%;min-height:72vh;border:0;background:white"
+            ></iframe>
+          `;
+        } else {
+          mediaBodyEl.innerHTML = `
+            <div class="voice-overview-shell">
+              <div class="flag-ribbon"></div>
+              <div class="voice-hero">
+                <div class="mascot left" aria-hidden="true">
+                  <div class="mascot-bubble">👦</div>
+                  <div class="mascot-hand">👋</div>
+                </div>
+                <div class="mascot right" aria-hidden="true">
+                  <div class="mascot-bubble">👧</div>
+                  <div class="mascot-hand">👋</div>
+                </div>
+                <h2 class="voice-hero-title">Pick a Voice</h2>
+                <div class="chakra-badge" aria-hidden="true">
+                  <div class="chakra-wheel"></div>
+                </div>
+                <p class="voice-hero-subtitle">
+                  Listen to the chapter in the language that feels best for you.
+                </p>
+                <div class="voice-stars" aria-hidden="true">★ ★ ★</div>
+              </div>
+              <div class="voice-grid">
+                <div class="voice-card en">
+                  <div class="voice-card-top">
+                    <div>
+                      <p class="voice-language">English</p>
+                      <p class="voice-note">Clear chapter narration for easy listening</p>
+                    </div>
+                    <span class="voice-pill en">English</span>
+                  </div>
+                  <div class="voice-audio-wrap">
+                    <audio controls>
+                      <source src="${encodeURI(assetMap.en.audio)}" type="audio/mp4" />
+                    </audio>
+                  </div>
+                </div>
+                <div class="voice-card hi">
+                  <div class="voice-card-top">
+                    <div>
+                      <p class="voice-language">Hindi</p>
+                      <p class="voice-note">Chapter audio in a warm Hindi voice</p>
+                    </div>
+                    <span class="voice-pill hi">Hindi</span>
+                  </div>
+                  <div class="voice-audio-wrap">
+                    <audio controls>
+                      <source src="${encodeURI(assetMap.hi.audio)}" type="audio/mp4" />
+                    </audio>
+                  </div>
+                </div>
+                <div class="voice-card ur">
+                  <div class="voice-card-top">
+                    <div>
+                      <p class="voice-language">Urdu</p>
+                      <p class="voice-note">Smooth Urdu narration for the full chapter</p>
+                    </div>
+                    <span class="voice-pill ur">Urdu</span>
+                  </div>
+                  <div class="voice-audio-wrap">
+                    <audio controls>
+                      <source src="${encodeURI(assetMap.ur.audio)}" type="audio/mp4" />
+                    </audio>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById("open-video").addEventListener("click", () => openMedia("video"));
+      document.getElementById("open-audio").addEventListener("click", () => openMedia("audio"));
+      downloadTextbookAudioEl.addEventListener("click", () => downloadCurrentTextbookAudio());
+      document.getElementById("close-media").addEventListener("click", () => {
+        mediaModalEl.classList.remove("open");
+      });
+      mediaModalEl.addEventListener("click", (event) => {
+        if (event.target === mediaModalEl) mediaModalEl.classList.remove("open");
+      });
+
+      document.getElementById("close-explain").addEventListener("click", () => {
+        state.activeExplanation = null;
+        explainNoteEl.classList.remove("open");
+        render();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("load", () => {
+        resizeCanvas();
+        render();
+      });
+    </script>
+  </body>
+</html>
