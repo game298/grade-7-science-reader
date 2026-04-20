@@ -2186,7 +2186,8 @@
         };
       }
 
-      const chapterVideoOverview = [
+      const chapterVideoOverview = {
+        en: [
         createYouTubeVideo(
           "Kzmxbzjwq9k",
           "1TbmEci5bGvOmb7p0wwhM4rgSLTS34euA",
@@ -2215,7 +2216,50 @@
           "Finish with the question-the-answer activity and watch the creative classroom challenge.",
           "Part 4"
         )
-      ];
+        ],
+        hi: [
+          createYouTubeVideo(
+            "2XnK7mTtyD8",
+            "1s-pnNkiSoHmTZuliZ_gE6ABLRWV_CKv6",
+            "Hindi Chapter Journey",
+            "Begin the Hindi chapter video in the same learning flow.",
+            "Part 1"
+          ),
+          createYouTubeVideo(
+            "AxCaPCkUm04",
+            "1AY-h1BOvmTCxm38SBziNs15Ulc1EF8ZN",
+            "Hindi Chapter Video",
+            "Continue the chapter in Hindi with the next learning segment.",
+            "Part 2"
+          ),
+          createYouTubeVideo(
+            "swwV1djG1Ao",
+            "16-JXhDeCX99533-B2nQ1cSEBrhoUTRQ4",
+            "Hindi Science Segment",
+            "Move ahead with the third Hindi video in chapter order.",
+            "Part 3"
+          ),
+          createYouTubeVideo(
+            "F-MrMd6Gi2s",
+            "1o3d4Z03nec45UfopVHjjHLNa1J4NrFwe",
+            "Hindi Chapter Exploration",
+            "Watch the fourth Hindi section and continue the chapter flow.",
+            "Part 4"
+          ),
+          createYouTubeVideo(
+            "2LfAe1oWYSY",
+            "159nCV5aBdlAmsjxsMUMf-ukYAATYueJA",
+            "Hindi Chapter Closing",
+            "Complete the fifth Hindi video segment in the same study order.",
+            "Part 5"
+          )
+        ],
+        ur: []
+      };
+
+      function getChapterVideoOverview() {
+        return chapterVideoOverview[state.lang] || [];
+      }
 
       const readAloudPageAudioMap = {
         en: [
@@ -4183,7 +4227,7 @@
 
       async function castVideoToTv(button) {
         const videoIndex = Number(button.dataset.videoIndex);
-        const videoMeta = chapterVideoOverview[videoIndex];
+        const videoMeta = getChapterVideoOverview()[videoIndex];
         const videoEl = mediaBodyEl.querySelector(`video[data-video-index="${button.dataset.videoIndex}"]`);
 
         if (!videoMeta) return;
@@ -4756,14 +4800,14 @@
       }
 
       function hasVideoOverviewAvailable() {
-        return state.lang === "en";
+        return getChapterVideoOverview().length > 0;
       }
 
       function getChapterMediaLabels() {
         if (state.lang === "hi") {
           return {
             chapterPdf: "Open Hindi Chapter PDF",
-            videoOverview: "Hindi Video Overview (To be added)",
+            videoOverview: "Hindi Video Overview",
             textbookAudio: "Download Hindi Textbook Audio",
             overview: "Voice Overview",
           };
@@ -5838,7 +5882,8 @@
         mediaTitleEl.textContent = type === "video" ? "Video Overview" : "Voice Overview";
         showMediaModal();
         if (type === "video") {
-	          const videoCardsHtml = chapterVideoOverview
+            const currentVideoOverview = getChapterVideoOverview();
+	          const videoCardsHtml = currentVideoOverview
 	            .map(
 	              (video, index) => `
 	                <div class="video-card">
